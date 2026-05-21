@@ -1,0 +1,53 @@
+{
+  "name": "@wellmade/bedrock",
+  "version": "0.1.0",
+  "description": "The foundation toolbox for AI-assisted JavaScript and TypeScript projects. Primitives, parsers, comparators, error handling, async safety, fetch, env, logging.",
+  "license": "MIT",
+  "author": "Wellmade Studio",
+  "type": "module",
+  "sideEffects": false,
+  "files": [
+    "build",
+    "src",
+    "CHANGELOG.md",
+    "README.md"
+  ],
+  "exports": {
+    ".": {
+      "types": "./build/common/index.d.ts",
+      "default": "./build/common/index.js"
+    },
+    "./browser": {
+      "types": "./build/browser/index.d.ts",
+      "default": "./build/browser/index.js"
+    },
+    "./node": {
+      "types": "./build/node/index.d.ts",
+      "default": "./build/node/index.js"
+    }
+  },
+  "engines": {
+    "node": ">=20.10"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "build:watch": "tsc -p tsconfig.build.json --watch --preserveWatchOutput",
+    "clean": "rm -rf build *.tsbuildinfo",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit",
+    "sync": "node scripts/sync-exports.mjs src",
+    "format": "prettier --write . --ignore-unknown",
+    "format:check": "prettier --check . --ignore-unknown"
+  },
+  "dependencies": {
+    "nanoid": "^5.0.9",
+    "type-fest": "^4.30.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "prettier": "^3.4.0",
+    "typescript": "^5.6.3",
+    "vitest": "^2.1.0"
+  }
+}

@@ -1,0 +1,32 @@
+import { customAlphabet, nanoid } from 'nanoid';
+
+import { brand, type Brand } from '../brand/brand.js';
+
+/**
+ * Branded-ID factory. Returns a function that generates URL-safe random
+ * identifiers branded as the given type. Use one factory per resource
+ * so the type system catches mixed-up IDs at compile time.
+ *
+ * @param options.prefix    Optional human-readable prefix (`'u_'`,
+ *                          `'order_'`). Included verbatim in the result.
+ * @param options.size      Random suffix length in characters (default 21).
+ * @param options.alphabet  Custom alphabet for the random portion. Use
+ *                          when the URL-safe default is incompatible with
+ *                          a downstream system (e.g. a database column
+ *                          that forbids `-`/`_`).
+ *
+ * @example
+ *   type UserId = Brand<string, 'UserId'>;
+ *   export const newUserId = createIdFactory<UserId>({ prefix: 'u_' });
+ *   const id = newUserId(); // 'u_aR4K8…'
+ *
+ * @safety Random but not cryptographically secret. For tokens, API keys,
+ * and password resets, use a dedicated CSPRNG.
+ */
+export function createIdFactory<B extends Brand<string, string>>(
+  options: { prefix?: string; size?: number; alphabet?: string } = {},
+): () => B {
+  const { prefix = '', size = 21, alphabet } = options;
+  const generate = alphabet === undefined ? () => nanoid(size) : customAlphabet(alphabet, size);
+  return () => brand<B>(`${prefix}${generate()}`);
+}

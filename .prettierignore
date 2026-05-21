@@ -1,0 +1,7 @@
+_archives
+docs/_archive
+**/build
+**/dist
+**/node_modules
+**/coverage
+**/*.tsbuildinfo
