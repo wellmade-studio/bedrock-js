@@ -1,9 +1,12 @@
 {
   "name": "@wellmade/bedrock",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "The foundation toolbox for AI-assisted JavaScript and TypeScript projects. Primitives, parsers, comparators, error handling, async safety, fetch, env, logging.",
   "license": "MIT",
-  "author": "Wellmade Studio",
+  "author": {
+    "name": "Wellmade",
+    "url": "https://www.wellmade.be"
+  },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/wellmade-studio/bedrock-js.git"

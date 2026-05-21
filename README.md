@@ -1,6 +1,6 @@
 # @wellmade/bedrock
 
-The foundation toolbox for AI-assisted JavaScript and TypeScript projects, by [Wellmade Studio](https://wellmade.studio).
+The foundation toolbox for AI-assisted JavaScript and TypeScript projects, by [Wellmade](https://www.wellmade.be).
 
 Tree-shakeable. Isomorphic. Opinionated about safety.
 
@@ -128,4 +128,4 @@ bedrock is opinionated; it is not minimal. When you reach for a native API that 
 
 ## License
 
-MIT © Wellmade Studio.
+MIT © Wellmade.
