@@ -21,21 +21,18 @@ export function parseEnum<const T extends string>(values: readonly T[]): EnumPar
   const buildErrorMessage = (input: unknown) =>
     `expected one of ${values.map((v) => JSON.stringify(v)).join(', ')}, got ${formatValue(input)}`;
 
-  const parser = parse as EnumParser<T>;
-
-  parser.result = (input: unknown): Result<T, ParseError> => {
-    const out = parse(input);
-    return out === null ? err(new ParseError(buildErrorMessage(input))) : ok(out);
-  };
-
-  parser.orThrow = (input: unknown): T => {
-    const out = parse(input);
-    if (out === null) throw new ParseError(buildErrorMessage(input));
-    return out;
-  };
-
-  parser.values = values;
-  return parser;
+  return Object.assign(parse, {
+    result: (input: unknown): Result<T, ParseError> => {
+      const out = parse(input);
+      return out === null ? err(new ParseError(buildErrorMessage(input))) : ok(out);
+    },
+    orThrow: (input: unknown): T => {
+      const out = parse(input);
+      if (out === null) throw new ParseError(buildErrorMessage(input));
+      return out;
+    },
+    values,
+  });
 }
 
 export interface EnumParser<T extends string> {

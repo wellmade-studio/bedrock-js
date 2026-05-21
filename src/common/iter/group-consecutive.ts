@@ -1,5 +1,3 @@
-import { EMPTY_ARRAY } from '../object/empty.js';
-
 /**
  * Group *consecutive* equal elements into sub-arrays. Order is preserved.
  * Non-consecutive equal elements end up in separate groups — this is the
@@ -14,7 +12,7 @@ export function groupConsecutive<T>(
 ): T[][] {
   const it = values[Symbol.iterator]();
   let cursor = it.next();
-  if (cursor.done) return EMPTY_ARRAY as T[][];
+  if (cursor.done) return [];
 
   const groups: T[][] = [[cursor.value]];
   let current = groups[0]!;

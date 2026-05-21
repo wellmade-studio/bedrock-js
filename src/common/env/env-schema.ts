@@ -62,7 +62,10 @@ export function envSchema<S extends EnvShape>(
         break;
       }
       case 'integer': {
-        const i = parseInteger(raw, { min: spec.min, max: spec.max });
+        const options: { min?: number; max?: number } = {};
+        if (spec.min !== undefined) options.min = spec.min;
+        if (spec.max !== undefined) options.max = spec.max;
+        const i = parseInteger(raw, options);
         if (i === null) {
           issues.push({
             path: [name],
