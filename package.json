@@ -1,6 +1,6 @@
 {
   "name": "@wellmade/bedrock",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "The foundation toolbox for AI-assisted JavaScript and TypeScript projects. Primitives, parsers, comparators, error handling, async safety, fetch, env, logging.",
   "license": "MIT",
   "author": {
