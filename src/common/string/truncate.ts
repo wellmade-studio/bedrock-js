@@ -19,11 +19,7 @@ import { invariant } from '../assert/assert.js';
  * `value` can occupy 2 code units and may be split. Acceptable for UI
  * truncation; not safe for slicing input you will later reassemble.
  */
-export function truncate(
-  value: string,
-  maxLength: number,
-  options: TruncateOptions = {},
-): string {
+export function truncate(value: string, maxLength: number, options: TruncateOptions = {}): string {
   const ellipsis = options.ellipsis ?? '…';
   const position = options.position ?? 'end';
   invariant(maxLength >= ellipsis.length + 1, 'maxLength must leave room for the ellipsis');

@@ -46,10 +46,7 @@ describe('envSchema', () => {
   });
 
   test('respects bounds', () => {
-    const r = envSchema(
-      { PORT: { kind: 'integer', min: 1024, max: 65535 } },
-      { PORT: '80' },
-    );
+    const r = envSchema({ PORT: { kind: 'integer', min: 1024, max: 65535 } }, { PORT: '80' });
     expect(r.ok).toBe(false);
   });
 });

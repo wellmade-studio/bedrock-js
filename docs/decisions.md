@@ -1,6 +1,6 @@
 # Bedrock — design decisions
 
-A lightweight ADR. Each entry is a load-bearing choice that shaped bedrock; the *why* is more durable than the *what*, so if you find yourself disagreeing with a decision, read the reasoning before changing it.
+A lightweight ADR. Each entry is a load-bearing choice that shaped bedrock; the _why_ is more durable than the _what_, so if you find yourself disagreeing with a decision, read the reasoning before changing it.
 
 Decisions are listed in roughly the order they were made. Numbers are stable; new decisions append.
 
@@ -16,7 +16,7 @@ Decisions are listed in roughly the order they were made. Numbers are stable; ne
 
 ---
 
-## 2. Bedrock is the load-bearing layer for *everything else*
+## 2. Bedrock is the load-bearing layer for _everything else_
 
 **Decision:** `@wellmade/bedrock` is the foundation. Other Wellmade packages will depend on it; it depends on nothing Wellmade.
 
@@ -29,6 +29,7 @@ Decisions are listed in roughly the order they were made. Numbers are stable; ne
 ## 3. Dual API for fallible operations: `null` default + `.result` + `.orThrow`
 
 **Decision:** every parser exposes three call styles:
+
 - `parseX(input)` returns `T | null` (ergonomic default).
 - `parseX.result(input)` returns `Result<T, ParseError>` (when you need the reason).
 - `parseX.orThrow(input)` returns `T`, throws `ParseError` on failure (for trusted inputs).
@@ -41,7 +42,7 @@ Decisions are listed in roughly the order they were made. Numbers are stable; ne
 
 ## 4. `Result<T, E>` object literals + `Result` namespace
 
-**Decision:** `Result<T, E> = Ok<T> | Err<E>` with `{ ok: boolean, value, error }` literals. The `Result` *value* (declaration-merged with the type) bundles the helpers as `Result.ok`, `Result.map`, `Result.fromThrowing`, etc.
+**Decision:** `Result<T, E> = Ok<T> | Err<E>` with `{ ok: boolean, value, error }` literals. The `Result` _value_ (declaration-merged with the type) bundles the helpers as `Result.ok`, `Result.map`, `Result.fromThrowing`, etc.
 
 **Why:** object literals are simpler than classes — no constructor, no method chain, lower learning curve for AI agents that read code. The free helpers (`ok`, `err`, `map`, `andThen`, …) tree-shake; the namespace gives a single ergonomic import when you need several at once.
 
@@ -51,7 +52,7 @@ Decisions are listed in roughly the order they were made. Numbers are stable; ne
 
 ## 5. `Validator<T>` interface, no validation library dependency
 
-**Decision:** bedrock declares a minimal `Validator<T>` interface (`{ parse(input): Result<T, ValidationError> }`). It does *not* depend on Zod, Valibot, or anything else.
+**Decision:** bedrock declares a minimal `Validator<T>` interface (`{ parse(input): Result<T, ValidationError> }`). It does _not_ depend on Zod, Valibot, or anything else.
 
 **Why:** validation libraries move fast; pinning to one would force every consumer to upgrade in lockstep with bedrock. The interface is four lines; adapters for Zod / Valibot / ArkType are similarly small (and live in consumer projects, not here).
 
@@ -63,7 +64,7 @@ Decisions are listed in roughly the order they were made. Numbers are stable; ne
 
 **Decision:** identifiers are `Brand<string, 'UserId'>` (phantom-tag intersection), not classes wrapping a string.
 
-**Why:** zero runtime overhead. Branded strings *are* strings at runtime — serialization, logging, equality, hashing all work without unwrapping. The type system catches `UserId` vs `OrgId` mix-ups at compile time. Class wrappers are heavier (allocation per ID, `instanceof` checks, serialization boilerplate) without compensating safety.
+**Why:** zero runtime overhead. Branded strings _are_ strings at runtime — serialization, logging, equality, hashing all work without unwrapping. The type system catches `UserId` vs `OrgId` mix-ups at compile time. Class wrappers are heavier (allocation per ID, `instanceof` checks, serialization boilerplate) without compensating safety.
 
 **Constraint:** brands only protect against accidental mixing if the codebase uses the branded type. Brand at parsers / constructors / db row mappers, then trust the type inside. An ESLint rule to ban `as Brand<…>` casts outside constructor files would harden this further; we have not added one yet.
 
@@ -73,9 +74,9 @@ Decisions are listed in roughly the order they were made. Numbers are stable; ne
 
 **Decision:** `pojo()` (and `frozenDictionary()`, `EMPTY_OBJECT`) exist as primitives. There is **no lint rule** that forces `{}` literals to use them.
 
-**Why:** the previous codebase forced `pojo({})` on every literal via lint. Result: developers (and AI agents) wrapped blindly, learning cargo-cult security instead of understanding when prototype pollution matters. Bedrock documents the *when* (untrusted-keys dictionaries: JSON, query strings, form data) and trusts callers to read.
+**Why:** the previous codebase forced `pojo({})` on every literal via lint. Result: developers (and AI agents) wrapped blindly, learning cargo-cult security instead of understanding when prototype pollution matters. Bedrock documents the _when_ (untrusted-keys dictionaries: JSON, query strings, form data) and trusts callers to read.
 
-**Constraint:** if a downstream consumer wants to enforce `pojo()` for their own untrusted-input zones, that lint rule lives in *their* eslint-config, not bedrock.
+**Constraint:** if a downstream consumer wants to enforce `pojo()` for their own untrusted-input zones, that lint rule lives in _their_ eslint-config, not bedrock.
 
 ---
 
@@ -102,9 +103,10 @@ Decisions are listed in roughly the order they were made. Numbers are stable; ne
 ## 10. Timezone-explicit temporal parsing
 
 **Decision:** three ISO parsers with intent-revealing names:
+
 - `parseIsoDate` — calendar date only.
 - `parseIsoInstant` — moment in time, must carry tz (`Z` or `±HH:mm`).
-- `parseIsoLocalDateTime` — wall clock, *returns a struct*, not a `Date` (because `Date` cannot represent a TZ-free moment).
+- `parseIsoLocalDateTime` — wall clock, _returns a struct_, not a `Date` (because `Date` cannot represent a TZ-free moment).
 
 **Why:** `new Date(string)` and the previous codebase's six parsers each silently flipped between local-time and UTC interpretations depending on input shape. AI agents in particular got these wrong. The three-name vocabulary mirrors TC39 Temporal proposal; LLMs trained on recent JS understand it.
 
@@ -118,7 +120,7 @@ Decisions are listed in roughly the order they were made. Numbers are stable; ne
 
 **Why:** a public `index.ts` is a contract. Helpers used to build other public symbols (the `buildParser` factory, for example) should not be public — they tempt downstream consumers to depend on internals.
 
-**Constraint:** if a `_`-prefixed file's symbol *needs* to leak to consumers, that is a signal to extract a different abstraction, not to rename the file.
+**Constraint:** if a `_`-prefixed file's symbol _needs_ to leak to consumers, that is a signal to extract a different abstraction, not to rename the file.
 
 ---
 
@@ -138,10 +140,10 @@ Decisions are listed in roughly the order they were made. Numbers are stable; ne
 
 **Why:** LLMs read JSDoc reliably; READMEs less so. Bedrock's value proposition is partly about steering AI-generated code toward safe defaults, and the JSDoc is the most reliable surface for that.
 
-**Constraint:** when adding a new public symbol, write the JSDoc *first* — what does this exist for, what does the caller need to know, what's the failure mode. Then write the body.
+**Constraint:** when adding a new public symbol, write the JSDoc _first_ — what does this exist for, what does the caller need to know, what's the failure mode. Then write the body.
 
 ---
 
 ## When to revisit a decision
 
-A decision should be reopened when its *premise* changes — not because the consequences are inconvenient. If you find yourself wanting to bypass one of these, the question to ask is: "has the reason behind this gone away?" If yes, write a new entry below the old one (do not delete history). If no, the decision stands.
+A decision should be reopened when its _premise_ changes — not because the consequences are inconvenient. If you find yourself wanting to bypass one of these, the question to ask is: "has the reason behind this gone away?" If yes, write a new entry below the old one (do not delete history). If no, the decision stands.

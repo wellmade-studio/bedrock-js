@@ -24,10 +24,7 @@ export function assert(condition: unknown, message?: string): asserts condition 
  *   assertExists(user, `user ${id}`);
  *   user.email; // narrowed to defined
  */
-export function assertExists<T>(
-  value: T | null | undefined,
-  name?: string,
-): asserts value is T {
+export function assertExists<T>(value: T | null | undefined, name?: string): asserts value is T {
   if (value === null || value === undefined) {
     throw new AssertionError(`expected ${name ?? 'value'} to exist, got ${formatValue(value)}`);
   }

@@ -4,45 +4,55 @@ This file is for AI agents writing code that consumes `@wellmade/bedrock`. Read 
 
 ## When to use the toolbox vs natives
 
-| Task | Use bedrock | Not native |
-| --- | --- | --- |
-| Parse a number / int / boolean / enum / bigint from a string | `parseNumber`, `parseInteger`, `parseBoolean`, `parseEnum`, `parseBigInt` | `Number()`, `parseInt()`, `Boolean()` |
-| Parse an ISO date / instant / local date-time | `parseIsoDate`, `parseIsoInstant`, `parseIsoLocalDateTime` | `new Date(string)` |
-| Parse JSON | `parseJson` or `parseJson.withSchema` | `JSON.parse` (only if you immediately validate the result) |
-| Fetch JSON over HTTP | `fetchJson` | raw `fetch` (only for streaming, custom content types) |
-| Run a fallible op with retries | `retry` | hand-rolled `for` + `try/catch` + `setTimeout` |
-| Race a promise against a timeout | `withTimeout` | `Promise.race` + `setTimeout` |
-| Sleep with cancellation | `sleep(ms, signal)` | `setTimeout` |
-| Combine abort signals | `combineAbortSignals` | hand-rolled controller |
-| Lazy-init a value | `lazy` / `lazyAsync` | module-level `let` + manual cache |
-| Build a dictionary from untrusted keys | `pojo()` | `{}` (only safe for trusted, known keys) |
-| Brand a primitive type | `Brand<T, Tag>` + `createIdFactory` | bare `type UserId = string` |
-| Express failable returns visibly | `Result<T, E>` + `ok`/`err` | throwing for expected outcomes |
-| Validate environment variables | `envSchema` | reading `process.env.X` directly |
-| Log | accept a `Logger` parameter | `console.log` in library code |
+| Task                                                         | Use bedrock                                                               | Not native                                                 |
+| ------------------------------------------------------------ | ------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| Parse a number / int / boolean / enum / bigint from a string | `parseNumber`, `parseInteger`, `parseBoolean`, `parseEnum`, `parseBigInt` | `Number()`, `parseInt()`, `Boolean()`                      |
+| Parse an ISO date / instant / local date-time                | `parseIsoDate`, `parseIsoInstant`, `parseIsoLocalDateTime`                | `new Date(string)`                                         |
+| Parse JSON                                                   | `parseJson` or `parseJson.withSchema`                                     | `JSON.parse` (only if you immediately validate the result) |
+| Fetch JSON over HTTP                                         | `fetchJson`                                                               | raw `fetch` (only for streaming, custom content types)     |
+| Run a fallible op with retries                               | `retry`                                                                   | hand-rolled `for` + `try/catch` + `setTimeout`             |
+| Race a promise against a timeout                             | `withTimeout`                                                             | `Promise.race` + `setTimeout`                              |
+| Sleep with cancellation                                      | `sleep(ms, signal)`                                                       | `setTimeout`                                               |
+| Combine abort signals                                        | `combineAbortSignals`                                                     | hand-rolled controller                                     |
+| Lazy-init a value                                            | `lazy` / `lazyAsync`                                                      | module-level `let` + manual cache                          |
+| Build a dictionary from untrusted keys                       | `pojo()`                                                                  | `{}` (only safe for trusted, known keys)                   |
+| Brand a primitive type                                       | `Brand<T, Tag>` + `createIdFactory`                                       | bare `type UserId = string`                                |
+| Express failable returns visibly                             | `Result<T, E>` + `ok`/`err`                                               | throwing for expected outcomes                             |
+| Validate environment variables                               | `envSchema`                                                               | reading `process.env.X` directly                           |
+| Log                                                          | accept a `Logger` parameter                                               | `console.log` in library code                              |
 
 ## Conventions to follow
 
 1. **Every async function accepts `signal?: AbortSignal`.** Pass it through to bedrock APIs (`fetchJson({ signal })`, `sleep(ms, signal)`, `retry({ signal })`).
 
 2. **Fallible parsers expose a dual API.** Use the null-returning default when the failure reason is uninteresting; use `.result` when you log or branch on the reason; use `.orThrow` for trusted inputs (config files, tests, one-off scripts).
+
    ```ts
-   const port = parseInteger(input) ?? 3000;            // ergonomic
-   const r = parseInteger.result(input);                // when the reason matters
+   const port = parseInteger(input) ?? 3000; // ergonomic
+   const r = parseInteger.result(input); // when the reason matters
    const verified = parseInteger.orThrow(trustedInput); // trusted source
    ```
 
 3. **Validators implement `Validator<T>`.** Anything with a `parse(input: unknown): Result<T, ValidationError>` method works. Bedrock does not depend on Zod; you can plug Zod in via a four-line adapter.
+
    ```ts
    const zodAdapter = <T>(schema: z.ZodType<T>): Validator<T> => ({
      parse(input) {
        const r = schema.safeParse(input);
-       return r.success ? { ok: true, value: r.data } : { ok: false, error: { message: r.error.message, issues: r.error.errors.map(i => ({ path: i.path, message: i.message })) } };
+       return r.success
+         ? { ok: true, value: r.data }
+         : {
+             ok: false,
+             error: {
+               message: r.error.message,
+               issues: r.error.errors.map((i) => ({ path: i.path, message: i.message })),
+             },
+           };
      },
    });
    ```
 
-4. **Use `BaseError` for new error classes.** It sets `name` automatically and supports native `cause`. Use `ExpectedError` (a `BaseError` subclass) for *recoverable* outcomes that error boundaries can show to users.
+4. **Use `BaseError` for new error classes.** It sets `name` automatically and supports native `cause`. Use `ExpectedError` (a `BaseError` subclass) for _recoverable_ outcomes that error boundaries can show to users.
 
 5. **Use `assertNever` in exhaustive switches.** A new case added later to a discriminated union becomes a compile error in the `default` branch.
 
@@ -61,6 +71,7 @@ This file is for AI agents writing code that consumes `@wellmade/bedrock`. Read 
 ## When to break these rules
 
 These are defaults, not laws. Break them when:
+
 - You are in performance-critical code where the wrapper's cost matters (measure first).
 - You are writing scaffolding/tests where the safety machinery is in the way.
 - You have a specific reason documented in a code comment.

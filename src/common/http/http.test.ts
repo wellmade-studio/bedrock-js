@@ -42,7 +42,8 @@ describe('fetchJson', () => {
 
   test('returns HttpDecodeError on bad JSON', async () => {
     const r = await fetchJson('https://example.invalid/api', {
-      fetch: async () => new Response('not json', { headers: { 'content-type': 'application/json' } }),
+      fetch: async () =>
+        new Response('not json', { headers: { 'content-type': 'application/json' } }),
     });
     expect(r.ok).toBe(false);
     if (!r.ok) expect(r.error).toBeInstanceOf(HttpDecodeError);

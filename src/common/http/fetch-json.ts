@@ -34,13 +34,7 @@ export async function fetchJson<T = JsonValue>(
   input: RequestInfo | URL,
   options: FetchJsonOptions<T> = {},
 ): Promise<Result<T, FetchJsonError>> {
-  const {
-    timeout = 10_000,
-    signal,
-    schema,
-    fetch: fetchFn = globalThis.fetch,
-    ...init
-  } = options;
+  const { timeout = 10_000, signal, schema, fetch: fetchFn = globalThis.fetch, ...init } = options;
 
   const timeoutSignal = AbortSignal.timeout(timeout);
   const combinedSignal = combineAbortSignals(signal, timeoutSignal);
@@ -57,7 +51,9 @@ export async function fetchJson<T = JsonValue>(
   }
 
   if (!response.ok) {
-    return err(new HttpError(`${response.status} ${response.statusText}`, response.status, response));
+    return err(
+      new HttpError(`${response.status} ${response.statusText}`, response.status, response),
+    );
   }
 
   let body: unknown;
@@ -82,7 +78,12 @@ export interface FetchJsonOptions<T = JsonValue> extends Omit<RequestInit, 'sign
   fetch?: typeof fetch;
 }
 
-export type FetchJsonError = NetworkError | HttpError | HttpDecodeError | TimeoutError | ValidationError;
+export type FetchJsonError =
+  | NetworkError
+  | HttpError
+  | HttpDecodeError
+  | TimeoutError
+  | ValidationError;
 
 function stringifyTarget(input: RequestInfo | URL): string {
   if (typeof input === 'string') return input;

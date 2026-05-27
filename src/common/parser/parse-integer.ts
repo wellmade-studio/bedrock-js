@@ -31,7 +31,10 @@ export function parseInteger(input: unknown, options: ParseIntegerOptions = {}):
   return n;
 }
 
-parseInteger.result = (input: unknown, options: ParseIntegerOptions = {}): Result<number, ParseError> => {
+parseInteger.result = (
+  input: unknown,
+  options: ParseIntegerOptions = {},
+): Result<number, ParseError> => {
   const n = parseInteger(input, options);
   return n === null ? err(new ParseError(buildIntegerError(input, options))) : ok(n);
 };

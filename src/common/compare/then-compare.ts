@@ -32,8 +32,7 @@ export function byProperty<T>(
   keyOrFn: keyof T | ((item: T) => unknown),
   compare?: CompareFn<unknown>,
 ): CompareFn<T> {
-  const accessor =
-    typeof keyOrFn === 'function' ? keyOrFn : (item: T) => item[keyOrFn] as unknown;
+  const accessor = typeof keyOrFn === 'function' ? keyOrFn : (item: T) => item[keyOrFn] as unknown;
   const fallback: CompareFn<unknown> = (a, b) => {
     if (a === b) return 0;
     if (a === null || a === undefined) return 1;

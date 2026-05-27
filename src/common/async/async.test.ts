@@ -56,11 +56,14 @@ describe('withTimeout', () => {
 describe('retry', () => {
   test('returns first success', async () => {
     let calls = 0;
-    const r = await retry(async () => {
-      calls++;
-      if (calls < 3) throw new Error('flake');
-      return 'ok';
-    }, { initialDelay: 1, jitter: 0 });
+    const r = await retry(
+      async () => {
+        calls++;
+        if (calls < 3) throw new Error('flake');
+        return 'ok';
+      },
+      { initialDelay: 1, jitter: 0 },
+    );
     expect(r).toBe('ok');
     expect(calls).toBe(3);
   });
@@ -68,10 +71,13 @@ describe('retry', () => {
   test('honours attempts cap', async () => {
     let calls = 0;
     await expect(
-      retry(async () => {
-        calls++;
-        throw new Error('always');
-      }, { attempts: 2, initialDelay: 1, jitter: 0 }),
+      retry(
+        async () => {
+          calls++;
+          throw new Error('always');
+        },
+        { attempts: 2, initialDelay: 1, jitter: 0 },
+      ),
     ).rejects.toThrow('always');
     expect(calls).toBe(2);
   });

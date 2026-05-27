@@ -1,13 +1,13 @@
 # bedrock — safety rules
 
-A short, opinionated guide for humans and AI agents writing code with `@wellmade/bedrock`. Every rule has a *why* so you can break it deliberately when the reason no longer applies.
+A short, opinionated guide for humans and AI agents writing code with `@wellmade/bedrock`. Every rule has a _why_ so you can break it deliberately when the reason no longer applies.
 
 ## 1. Prefer bedrock parsers over native coercion
 
 ```ts
 // ❌
-const port = Number(process.env.PORT);          // NaN if unset, silently coerces
-const enabled = Boolean(process.env.FEATURE);    // 'false' is truthy
+const port = Number(process.env.PORT); // NaN if unset, silently coerces
+const enabled = Boolean(process.env.FEATURE); // 'false' is truthy
 
 // ✅
 const port = parseInteger(process.env.PORT, { min: 1, max: 65535 }) ?? 3000;
@@ -32,7 +32,7 @@ const n = parseInteger.result(input);
 if (!n.ok) return logger.warn('bad port', { reason: n.error.message });
 ```
 
-**Why:** `Result` is for *visible* error paths. Wrapping uninteresting null-checks in `Result.ok`/`Result.err` adds noise without value. Reach for it when the failure reason ends up in a log, a user message, or a typed error union.
+**Why:** `Result` is for _visible_ error paths. Wrapping uninteresting null-checks in `Result.ok`/`Result.err` adds noise without value. Reach for it when the failure reason ends up in a log, a user message, or a typed error union.
 
 ## 3. Thread `AbortSignal` through every async operation
 
@@ -59,7 +59,9 @@ export const asUserId = (s: string): UserId | null =>
   /^u_[0-9a-z]{20}$/.test(s) ? brand<UserId>(s) : null;
 
 // Inside the codebase, only accept the branded type:
-function load(id: UserId) { /* ... */ }
+function load(id: UserId) {
+  /* ... */
+}
 ```
 
 **Why:** the type system catches mixed-up IDs (`UserId` vs `OrgId`) only if the codebase actually uses the branded type. If everyone falls back to `string`, you get no protection. Brand at parsers, db-row constructors, and route handlers; trust the type inside.
@@ -68,8 +70,8 @@ function load(id: UserId) { /* ... */ }
 
 ```ts
 // ❌
-const user = JSON.parse(response);              // any
-return user.email.toLowerCase();                // crashes at runtime
+const user = JSON.parse(response); // any
+return user.email.toLowerCase(); // crashes at runtime
 
 // ✅
 const user = parseJson.withSchema(userSchema, response);
@@ -99,15 +101,18 @@ if (!user) return err(new ExpectedError('user not found', { code: 'NOT_FOUND' })
 ```ts
 function dispatch(event: KnownEvent) {
   switch (event.kind) {
-    case 'a': return handleA(event);
-    case 'b': return handleB(event);
-    default: return assertNever(event);   // "this can't happen"
+    case 'a':
+      return handleA(event);
+    case 'b':
+      return handleB(event);
+    default:
+      return assertNever(event); // "this can't happen"
   }
 }
 
 function withdraw(account: Account, amount: number) {
-  assert(amount > 0, 'amount must be positive');   // input check
-  invariant(account.balance >= amount, 'overdraft');  // internal invariant
+  assert(amount > 0, 'amount must be positive'); // input check
+  invariant(account.balance >= amount, 'overdraft'); // internal invariant
   // ...
 }
 ```
@@ -118,15 +123,15 @@ function withdraw(account: Account, amount: number) {
 
 ```ts
 // ❌
-const config = pojo({ port: 3000 });        // pointless ritual
+const config = pojo({ port: 3000 }); // pointless ritual
 
 // ✅
-const config = { port: 3000 };               // trusted literal — plain {} is fine
-const fromQuery = pojo<string, string>();    // untrusted keys — null-proto helps
+const config = { port: 3000 }; // trusted literal — plain {} is fine
+const fromQuery = pojo<string, string>(); // untrusted keys — null-proto helps
 for (const [k, v] of params) fromQuery[k] = v;
 ```
 
-**Why:** `pojo()` exists to defeat prototype pollution and inherited-method confusion when keys come from outside the program. Wrapping every literal in `pojo()` is cargo-culting; LLMs will mimic the dominant pattern, so make the dominant pattern the *correct* one.
+**Why:** `pojo()` exists to defeat prototype pollution and inherited-method confusion when keys come from outside the program. Wrapping every literal in `pojo()` is cargo-culting; LLMs will mimic the dominant pattern, so make the dominant pattern the _correct_ one.
 
 ## 9. Log structurally with the `Logger` interface
 
@@ -154,4 +159,4 @@ const r = await fetch(url, { signal });
 
 ---
 
-**Meta-rule:** these rules describe defaults, not laws. Each has a documented reason; when the reason does not apply, do the right thing for the situation. The point is that the *defaults* steer toward correctness without thinking.
+**Meta-rule:** these rules describe defaults, not laws. Each has a documented reason; when the reason does not apply, do the right thing for the situation. The point is that the _defaults_ steer toward correctness without thinking.

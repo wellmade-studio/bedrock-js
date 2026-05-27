@@ -34,12 +34,12 @@ export type RequiredByKey<T, K extends keyof T> = Omit<T, K> & Required<Pick<T, 
 
 /** Compile-time equality test. Resolves to `true` if `A` and `B` are
  *  mutually assignable. Use with `expectTypeOf` in tests. */
-export type Equals<A, B> = (<T>() => T extends A ? 1 : 2) extends <T>() => T extends B ? 1 : 2
-  ? true
-  : false;
+export type Equals<A, B> =
+  (<T>() => T extends A ? 1 : 2) extends <T>() => T extends B ? 1 : 2 ? true : false;
 
 /** Element type of an array or readonly array. */
-export type ArrayElement<A extends readonly unknown[]> = A extends ReadonlyArray<infer E> ? E : never;
+export type ArrayElement<A extends readonly unknown[]> =
+  A extends ReadonlyArray<infer E> ? E : never;
 
 /** Value type of a record. */
 export type ValueOf<T> = T[keyof T];

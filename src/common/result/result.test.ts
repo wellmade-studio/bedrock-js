@@ -47,11 +47,14 @@ describe('Result', () => {
     const okR: Result<number, string> = ok(2);
     const errR: Result<number, string> = err('e');
     expect(map(okR, (n) => n * 3)).toEqual(ok(6));
-    expect(map(errR, (n) => n * 3)).toEqual(err('e'));
+    // For Err inputs the callback never runs; explicit type args needed
+    // because TS narrows `errR` to Err<string> via the declared assignment
+    // and then can't infer T at the map call site.
+    expect(map<number, number, string>(errR, (n) => n * 3)).toEqual(err('e'));
     expect(mapErr(errR, (e) => e.toUpperCase())).toEqual(err('E'));
     expect(andThen(okR, (n) => ok(n + 1))).toEqual(ok(3));
     expect(andThen(okR, () => err('stop') as Result<number, string>)).toEqual(err('stop'));
-    expect(andThen(errR, (n) => ok(n + 1))).toEqual(err('e'));
+    expect(andThen<number, number, string>(errR, (n) => ok(n + 1))).toEqual(err('e'));
   });
 
   test('all collects values or returns first Err', () => {

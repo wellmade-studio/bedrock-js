@@ -28,11 +28,7 @@ export class JsonStorage<T extends JsonValue = JsonValue> {
   readonly #schema: Validator<T> | undefined;
   readonly #listeners = new Set<(value: T) => void>();
 
-  constructor(
-    storage: Storage,
-    key: string,
-    options: { default: T; schema?: Validator<T> },
-  ) {
+  constructor(storage: Storage, key: string, options: { default: T; schema?: Validator<T> }) {
     this.#storage = storage;
     this.#key = key;
     this.#default = options.default;
@@ -55,7 +51,10 @@ export class JsonStorage<T extends JsonValue = JsonValue> {
     if (this.#schema) {
       const validated = this.#schema.parse(parsed);
       if (!validated.ok) {
-        console.warn(`JsonStorage(${this.#key}): schema mismatch, falling back to default`, validated.error);
+        console.warn(
+          `JsonStorage(${this.#key}): schema mismatch, falling back to default`,
+          validated.error,
+        );
         return this.#default;
       }
       return validated.value;

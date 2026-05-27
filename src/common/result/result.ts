@@ -93,7 +93,10 @@ export function mapErr<T, E, F>(result: Result<T, E>, fn: (error: E) => F): Resu
 }
 
 /** Chain Result-returning operations. Short-circuits on the first `Err`. */
-export function andThen<T, U, E>(result: Result<T, E>, fn: (value: T) => Result<U, E>): Result<U, E> {
+export function andThen<T, U, E>(
+  result: Result<T, E>,
+  fn: (value: T) => Result<U, E>,
+): Result<U, E> {
   return result.ok ? fn(result.value) : result;
 }
 

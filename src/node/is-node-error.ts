@@ -10,8 +10,6 @@
  *     throw e;
  *   }
  */
-export function isNodeError(
-  value: unknown,
-): value is NodeJS.ErrnoException {
+export function isNodeError(value: unknown): value is NodeJS.ErrnoException {
   return value instanceof Error && typeof (value as { code?: unknown }).code === 'string';
 }

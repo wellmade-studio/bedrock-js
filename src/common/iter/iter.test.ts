@@ -41,7 +41,10 @@ describe('groupConsecutive', () => {
 describe('parallelMap', () => {
   test('preserves input order', async () => {
     const delays = [20, 5, 10];
-    const r = await parallelMap(delays, (d, i) => new Promise((res) => setTimeout(() => res(i), d)));
+    const r = await parallelMap(
+      delays,
+      (d, i) => new Promise((res) => setTimeout(() => res(i), d)),
+    );
     expect(r).toEqual([0, 1, 2]);
   });
 });

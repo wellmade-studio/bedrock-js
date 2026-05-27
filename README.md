@@ -36,10 +36,10 @@ const user = result.value;
 // — Parsers have a dual API
 import { parseInteger } from '@wellmade/bedrock';
 
-parseInteger('42');                              // 42
-parseInteger('abc');                             // null  (ergonomic default)
-parseInteger.result('abc');                      // { ok: false, error: ParseError }
-parseInteger.orThrow('abc');                     // throws ParseError
+parseInteger('42'); // 42
+parseInteger('abc'); // null  (ergonomic default)
+parseInteger.result('abc'); // { ok: false, error: ParseError }
+parseInteger.orThrow('abc'); // throws ParseError
 parseInteger('1024', { min: 1024, max: 65535 }); // 1024
 
 // — Typed environment variables
@@ -50,7 +50,10 @@ const env = envSchema({
   DATABASE_URL: { kind: 'string', required: true },
   LOG_LEVEL: { kind: 'enum', values: ['debug', 'info', 'warn', 'error'] as const },
 });
-if (!env.ok) { console.error(env.error.issues); process.exit(2); }
+if (!env.ok) {
+  console.error(env.error.issues);
+  process.exit(2);
+}
 
 // — Branded IDs catch mix-ups at compile time
 import { type Brand, createIdFactory } from '@wellmade/bedrock';
@@ -58,9 +61,11 @@ import { type Brand, createIdFactory } from '@wellmade/bedrock';
 type UserId = Brand<string, 'UserId'>;
 type OrgId = Brand<string, 'OrgId'>;
 const newUserId = createIdFactory<UserId>({ prefix: 'u_' });
-function load(id: UserId) { /* ... */ }
-load(newUserId());        // ok
-load('plain string');     // compile error
+function load(id: UserId) {
+  /* ... */
+}
+load(newUserId()); // ok
+load('plain string'); // compile error
 ```
 
 ## Subpath exports
@@ -116,12 +121,12 @@ Per-file modules are aggregated by [scripts/sync-exports.mjs](scripts/sync-expor
 
 ## Philosophy
 
-bedrock is opinionated; it is not minimal. When you reach for a native API that bedrock wraps, the wrapper is there because the native API has a subtle correctness or AI-safety hazard. Read the wrapper's JSDoc — it explains the *why*.
+bedrock is opinionated; it is not minimal. When you reach for a native API that bedrock wraps, the wrapper is there because the native API has a subtle correctness or AI-safety hazard. Read the wrapper's JSDoc — it explains the _why_.
 
 ## Docs
 
 - [docs/safety-rules.md](docs/safety-rules.md) — when to use what, with examples. Read this first.
-- [docs/decisions.md](docs/decisions.md) — the load-bearing design choices and *why* they were made. Read before disagreeing with one.
+- [docs/decisions.md](docs/decisions.md) — the load-bearing design choices and _why_ they were made. Read before disagreeing with one.
 - [docs/contributing.md](docs/contributing.md) — file conventions, JSDoc bar, how to add a new file.
 - [docs/glossary.md](docs/glossary.md) — one-paragraph definitions of bedrock-specific concepts (Result, Brand, Validator, pojo, dual API).
 - [CLAUDE.md](./CLAUDE.md) — guidance for AI agents writing code that consumes this package.

@@ -6,7 +6,7 @@ One-paragraph definitions for the load-bearing concepts. For deeper "why," see [
 
 ### Result
 
-`Result<T, E> = Ok<T> | Err<E>` — a discriminated union returned by operations that can fail in *expected*, recoverable ways. The error type `E` is part of the function's type, so callers cannot ignore it. Bedrock provides free helpers (`ok`, `err`, `map`, `all`, `fromThrowing`, …) and a `Result` namespace value that bundles them for single-import ergonomics.
+`Result<T, E> = Ok<T> | Err<E>` — a discriminated union returned by operations that can fail in _expected_, recoverable ways. The error type `E` is part of the function's type, so callers cannot ignore it. Bedrock provides free helpers (`ok`, `err`, `map`, `all`, `fromThrowing`, …) and a `Result` namespace value that bundles them for single-import ergonomics.
 
 **Use Result when:** the failure reason matters (e.g. a fetch can fail with `NetworkError | HttpError | TimeoutError`, each of which the caller might log or branch on differently).
 
@@ -16,7 +16,7 @@ One-paragraph definitions for the load-bearing concepts. For deeper "why," see [
 
 ### Dual API (`parseX`, `parseX.result`, `parseX.orThrow`)
 
-Every parser exposes three call styles consulting the *same* underlying logic:
+Every parser exposes three call styles consulting the _same_ underlying logic:
 
 - `parseX(input): T | null` — ergonomic default. One-line guard with `??`.
 - `parseX.result(input): Result<T, ParseError>` — when you need the failure reason.
@@ -42,7 +42,7 @@ The pattern is implemented by the internal `_build-parser.ts` helper and is enfo
 
 **Use Validator when:** you want a typed view of untrusted input (JSON responses, env vars, query strings, form data).
 
-**Adapting Zod / Valibot / ArkType:** a four-line wrapper that calls the library's `safeParse` (or equivalent) and maps the result onto `{ ok, value }` / `{ ok, error: new ValidationError(...) }`. The adapter belongs in *consumer* code, not in bedrock.
+**Adapting Zod / Valibot / ArkType:** a four-line wrapper that calls the library's `safeParse` (or equivalent) and maps the result onto `{ ok, value }` / `{ ok, error: new ValidationError(...) }`. The adapter belongs in _consumer_ code, not in bedrock.
 
 ---
 
@@ -85,15 +85,15 @@ All four throw `AssertionError` on failure. The semantic distinction is for the 
 
 ### `Ok` / `Err` (capitalized) vs `ok` / `err` (lowercase)
 
-`Ok<T>` and `Err<E>` are *types* — the two branches of `Result<T, E>`. `ok(value)` and `err(error)` are *constructor functions* that build them. You almost never write `Ok<T>` directly; you write `Result<T, E>` and use `ok(value)` / `err(reason)` to construct.
+`Ok<T>` and `Err<E>` are _types_ — the two branches of `Result<T, E>`. `ok(value)` and `err(error)` are _constructor functions_ that build them. You almost never write `Ok<T>` directly; you write `Result<T, E>` and use `ok(value)` / `err(reason)` to construct.
 
 ---
 
 ### Subpath exports
 
 `@wellmade/bedrock` (default): isomorphic primitives.
-`@wellmade/bedrock/browser`: everything from default *plus* browser-only helpers (`downloadBlob`, `JsonStorage`, `getFormValues`). Imports requiring `window` / `document` live here.
-`@wellmade/bedrock/node`: everything from default *plus* Node-only helpers (`AsyncEventEmitter`, `readJson`, `streamToBuffer`). Imports requiring `node:*` modules live here.
+`@wellmade/bedrock/browser`: everything from default _plus_ browser-only helpers (`downloadBlob`, `JsonStorage`, `getFormValues`). Imports requiring `window` / `document` live here.
+`@wellmade/bedrock/node`: everything from default _plus_ Node-only helpers (`AsyncEventEmitter`, `readJson`, `streamToBuffer`). Imports requiring `node:*` modules live here.
 
 Bundlers use the `exports` field in [package.json](../package.json) to drop the wrong-environment code automatically.
 
@@ -115,9 +115,10 @@ Files starting with `_` or `.`, files ending in `.test.ts` or `.types.ts`, and `
 
 ### "Safe by default, dangerous on demand"
 
-Bedrock's north-star principle. Every API's *default* path should be the *safe* path. Unsafe escape hatches exist (`unwrap` throws, `orThrow` throws, `pojo` is opt-in) but require deliberate opt-in — the caller has to *type* the unsafe verb.
+Bedrock's north-star principle. Every API's _default_ path should be the _safe_ path. Unsafe escape hatches exist (`unwrap` throws, `orThrow` throws, `pojo` is opt-in) but require deliberate opt-in — the caller has to _type_ the unsafe verb.
 
 This applies to:
+
 - `fetchJson` times out by default; raw `fetch` does not.
 - Parsers return `null` (loud, distinguishable) on failure; native coercions silently produce `NaN`.
 - `AbortSignal` is threaded through every async helper; cancellation is one parameter away.
