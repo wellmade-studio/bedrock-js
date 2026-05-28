@@ -12,7 +12,9 @@ import { formatValue } from '../format-value/format-value.js';
  * hot loops without measuring; the error path constructs a stack trace.
  */
 export function assert(condition: unknown, message?: string): asserts condition {
-  if (!condition) throw new AssertionError(message ?? 'assertion failed');
+  if (!condition) {
+    throw new AssertionError(message ?? 'assertion failed');
+  }
 }
 
 /**
@@ -55,13 +57,11 @@ export function assertNever(value: never, message?: string): never {
  * LLM agents) toward the right choice.
  */
 export function invariant(condition: unknown, message?: string): asserts condition {
-  if (!condition) throw new AssertionError(message ?? 'invariant violated');
+  if (!condition) {
+    throw new AssertionError(message ?? 'invariant violated');
+  }
 }
 
 export class AssertionError extends Error {
   override readonly name = 'AssertionError';
-
-  constructor(message: string) {
-    super(message);
-  }
 }

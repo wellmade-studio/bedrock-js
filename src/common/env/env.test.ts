@@ -1,12 +1,12 @@
-import { describe, expect, test } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
 import { envSchema } from './env-schema.js';
 
 describe('envSchema', () => {
-  test('parses each kind and applies defaults', () => {
+  it('parses each kind and applies defaults', () => {
     const r = envSchema(
       {
-        PORT: { kind: 'integer', min: 1, max: 65535, default: 3000 },
+        PORT: { kind: 'integer', min: 1, max: 65_535, default: 3000 },
         DATABASE_URL: { kind: 'string', required: true },
         LOG_LEVEL: { kind: 'enum', values: ['debug', 'info', 'warn', 'error'] as const },
         FEATURE_X: { kind: 'boolean', default: false },
@@ -18,6 +18,7 @@ describe('envSchema', () => {
         // FEATURE_X omitted → uses default
       },
     );
+
     expect(r).toEqual({
       ok: true,
       value: {
@@ -29,15 +30,16 @@ describe('envSchema', () => {
     });
   });
 
-  test('aggregates issues', () => {
+  it('aggregates issues', () => {
     const r = envSchema(
       {
-        PORT: { kind: 'integer', min: 1, max: 65535 },
+        PORT: { kind: 'integer', min: 1, max: 65_535 },
         REQUIRED_VAR: { kind: 'string', required: true },
         LOG: { kind: 'enum', values: ['a', 'b'] as const },
       },
       { PORT: 'abc', LOG: 'unknown' },
     );
+
     expect(r.ok).toBe(false);
     if (!r.ok) {
       expect(r.error.issues).toHaveLength(3);
@@ -45,8 +47,8 @@ describe('envSchema', () => {
     }
   });
 
-  test('respects bounds', () => {
-    const r = envSchema({ PORT: { kind: 'integer', min: 1024, max: 65535 } }, { PORT: '80' });
+  it('respects bounds', () => {
+    const r = envSchema({ PORT: { kind: 'integer', min: 1024, max: 65_535 } }, { PORT: '80' });
     expect(r.ok).toBe(false);
   });
 });

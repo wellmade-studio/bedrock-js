@@ -11,13 +11,21 @@ import { isPlainObject } from '../guard/is-plain-object.js';
  */
 export function freezeDeep<T>(value: T): DeepReadonly<T> {
   if (Array.isArray(value)) {
-    for (const item of value) freezeDeep(item);
+    for (const item of value) {
+      freezeDeep(item);
+    }
+
     return Object.freeze(value) as DeepReadonly<T>;
   }
+
   if (isPlainObject(value)) {
-    for (const k of Object.keys(value)) freezeDeep(value[k]);
+    for (const k of Object.keys(value)) {
+      freezeDeep(value[k]);
+    }
+
     return Object.freeze(value) as DeepReadonly<T>;
   }
+
   return value as DeepReadonly<T>;
 }
 

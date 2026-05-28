@@ -1,5 +1,6 @@
 import { formatValue } from '../format-value/format-value.js';
-import { err, ok, type Result } from '../result/result.js';
+import type { Result } from '../result/result.js';
+import { err, ok } from '../result/result.js';
 import { ParseError } from './parse-error.js';
 
 /**
@@ -24,11 +25,15 @@ export function parseEnum<const T extends string>(values: readonly T[]): EnumPar
   return Object.assign(parse, {
     result: (input: unknown): Result<T, ParseError> => {
       const out = parse(input);
+
       return out === null ? err(new ParseError(buildErrorMessage(input))) : ok(out);
     },
     orThrow: (input: unknown): T => {
       const out = parse(input);
-      if (out === null) throw new ParseError(buildErrorMessage(input));
+      if (out === null) {
+        throw new ParseError(buildErrorMessage(input));
+      }
+
       return out;
     },
     values,
@@ -37,7 +42,7 @@ export function parseEnum<const T extends string>(values: readonly T[]): EnumPar
 
 export interface EnumParser<T extends string> {
   (input: unknown): T | null;
-  result(input: unknown): Result<T, ParseError>;
-  orThrow(input: unknown): T;
+  result: (input: unknown) => Result<T, ParseError>;
+  orThrow: (input: unknown) => T;
   readonly values: readonly T[];
 }

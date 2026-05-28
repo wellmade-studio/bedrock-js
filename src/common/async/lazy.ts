@@ -16,14 +16,16 @@
 export interface Lazy<T> {
   readonly value: T;
   readonly hasValue: boolean;
-  reset(): void;
+  reset: () => void;
 }
 
 export function lazy<T>(compute: () => T): Lazy<T> {
   let cached: { value: T } | undefined;
+
   return {
     get value() {
-      if (cached === undefined) cached = { value: compute() };
+      cached ??= { value: compute() };
+
       return cached.value;
     },
     get hasValue() {
@@ -41,29 +43,33 @@ export function lazy<T>(compute: () => T): Lazy<T> {
  * read pressure.
  */
 export interface LazyAsync<T> {
-  value(): Promise<T>;
+  value: () => Promise<T>;
   readonly hasValue: boolean;
-  reset(): void;
+  reset: () => void;
 }
 
 export function lazyAsync<T>(compute: () => Promise<T>): LazyAsync<T> {
   let pending: Promise<T> | undefined;
   let resolved: { value: T } | undefined;
+
   return {
     async value() {
-      if (resolved) return resolved.value;
-      if (!pending) {
-        pending = (async () => {
-          try {
-            const v = await compute();
-            resolved = { value: v };
-            return v;
-          } finally {
-            pending = undefined;
-          }
-        })();
+      if (resolved) {
+        return resolved.value;
       }
-      return pending;
+
+      pending ??= (async () => {
+        try {
+          const v = await compute();
+          resolved = { value: v };
+
+          return v;
+        } finally {
+          pending = undefined;
+        }
+      })();
+
+      return await pending;
     },
     get hasValue() {
       return resolved !== undefined;

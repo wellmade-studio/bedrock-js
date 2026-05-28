@@ -1,5 +1,6 @@
 import { formatValue } from '../format-value/format-value.js';
-import { err, ok, type Result } from '../result/result.js';
+import type { Result } from '../result/result.js';
+import { err, ok } from '../result/result.js';
 import { ParseError } from './parse-error.js';
 import { parseNumber } from './parse-number.js';
 
@@ -23,11 +24,20 @@ import { parseNumber } from './parse-number.js';
  *   parseInteger('65535', { min: 1, max: 65535 }); // 65535
  */
 export function parseInteger(input: unknown, options: ParseIntegerOptions = {}): number | null {
-  const { min, max } = options;
+  const { max, min } = options;
   const n = parseNumber(input);
-  if (n === null || !Number.isSafeInteger(n)) return null;
-  if (min !== undefined && n < min) return null;
-  if (max !== undefined && n > max) return null;
+  if (n === null || !Number.isSafeInteger(n)) {
+    return null;
+  }
+
+  if (min !== undefined && n < min) {
+    return null;
+  }
+
+  if (max !== undefined && n > max) {
+    return null;
+  }
+
   return n;
 }
 
@@ -36,12 +46,16 @@ parseInteger.result = (
   options: ParseIntegerOptions = {},
 ): Result<number, ParseError> => {
   const n = parseInteger(input, options);
+
   return n === null ? err(new ParseError(buildIntegerError(input, options))) : ok(n);
 };
 
 parseInteger.orThrow = (input: unknown, options: ParseIntegerOptions = {}): number => {
   const n = parseInteger(input, options);
-  if (n === null) throw new ParseError(buildIntegerError(input, options));
+  if (n === null) {
+    throw new ParseError(buildIntegerError(input, options));
+  }
+
   return n;
 };
 
@@ -50,7 +64,7 @@ export interface ParseIntegerOptions {
   max?: number;
 }
 
-function buildIntegerError(input: unknown, { min, max }: ParseIntegerOptions): string {
+function buildIntegerError(input: unknown, { max, min }: ParseIntegerOptions): string {
   const range =
     min !== undefined && max !== undefined
       ? ` in [${min}, ${max}]`
@@ -59,5 +73,6 @@ function buildIntegerError(input: unknown, { min, max }: ParseIntegerOptions): s
         : max !== undefined
           ? ` ≤ ${max}`
           : '';
+
   return `expected a safe integer${range}, got ${formatValue(input)}`;
 }

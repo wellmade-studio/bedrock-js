@@ -16,10 +16,10 @@ import { removeDiacritics } from './remove-diacritics.js';
 export function normalizeKeyword(value: string, separator = '_'): string {
   return removeDiacritics(value)
     .toLowerCase()
-    .replace(/[^a-z0-9]+/g, separator)
-    .replace(new RegExp(`^${escape(separator)}|${escape(separator)}$`, 'g'), '');
+    .replaceAll(/[^a-z0-9]+/g, separator)
+    .replaceAll(new RegExp(`^${escape(separator)}|${escape(separator)}$`, 'g'), '');
 }
 
 function escape(s: string): string {
-  return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return s.replaceAll(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }

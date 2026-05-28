@@ -15,9 +15,13 @@ import { formatValue } from '../format-value/format-value.js';
  *   catch (e) { logger.error('risky failed', wrapError(e)); }
  */
 export function wrapError(thrown: unknown): Error {
-  if (thrown instanceof Error) return thrown;
+  if (thrown instanceof Error) {
+    return thrown;
+  }
+
   const err = new Error(`non-error thrown: ${formatValue(thrown)}`);
   // ES2022 `cause` — preserves the original value for forensic inspection.
   (err as { cause?: unknown }).cause = thrown;
+
   return err;
 }

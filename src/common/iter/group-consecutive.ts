@@ -12,7 +12,9 @@ export function groupConsecutive<T>(
 ): T[][] {
   const it = values[Symbol.iterator]();
   let cursor = it.next();
-  if (cursor.done) return [];
+  if (cursor.done) {
+    return [];
+  }
 
   const groups: T[][] = [[cursor.value]];
   let current = groups[0]!;
@@ -26,8 +28,10 @@ export function groupConsecutive<T>(
       current = [cursor.value];
       groups.push(current);
     }
+
     last = cursor.value;
     cursor = it.next();
   }
+
   return groups;
 }

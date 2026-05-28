@@ -12,5 +12,5 @@
  *   removeDiacritics('Crème brûlée'); // 'Creme brulee'
  */
 export function removeDiacritics(value: string): string {
-  return value.normalize('NFD').replace(/[̀-ͯ]/g, '');
+  return value.normalize('NFD').replaceAll(/[̀-ͯ]/g, '');
 }

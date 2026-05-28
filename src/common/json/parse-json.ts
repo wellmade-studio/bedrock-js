@@ -1,6 +1,7 @@
-import { err, ok, type Result } from '../result/result.js';
+import type { Result } from '../result/result.js';
+import { err, ok } from '../result/result.js';
 import type { JsonValue } from '../types/types.js';
-import type { Validator, ValidationError } from '../validator/validator.js';
+import type { ValidationError, Validator } from '../validator/validator.js';
 
 /**
  * Parse a JSON string into a JsonValue safely. Returns `null` on parse
@@ -40,6 +41,9 @@ parseJson.withSchema = <T>(
   input: string,
 ): Result<T, SyntaxError | ValidationError> => {
   const parsed = parseJson.result(input);
-  if (!parsed.ok) return parsed;
+  if (!parsed.ok) {
+    return parsed;
+  }
+
   return schema.parse(parsed.value);
 };

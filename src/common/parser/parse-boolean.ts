@@ -18,11 +18,23 @@ const FALSE_VALUES = new Set(['false', '0', 'no', 'off']);
  */
 export const parseBoolean = buildParser(
   (input: unknown): boolean | null => {
-    if (typeof input === 'boolean') return input;
-    if (typeof input !== 'string') return null;
+    if (typeof input === 'boolean') {
+      return input;
+    }
+
+    if (typeof input !== 'string') {
+      return null;
+    }
+
     const k = input.trim().toLowerCase();
-    if (TRUE_VALUES.has(k)) return true;
-    if (FALSE_VALUES.has(k)) return false;
+    if (TRUE_VALUES.has(k)) {
+      return true;
+    }
+
+    if (FALSE_VALUES.has(k)) {
+      return false;
+    }
+
     return null;
   },
   (input) => `expected a boolean (true/false/1/0/yes/no/on/off), got ${formatValue(input)}`,

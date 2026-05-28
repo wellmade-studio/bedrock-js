@@ -46,8 +46,14 @@ export class AsyncEventEmitter<
    */
   async emitAsync<K extends keyof Events & string>(event: K, ...args: Events[K]): Promise<boolean> {
     const listeners = this.rawListeners(event) as Array<(...a: Events[K]) => unknown>;
-    if (listeners.length === 0) return false;
-    const results = await Promise.allSettled(listeners.map((l) => Promise.resolve(l(...args))));
+    if (listeners.length === 0) {
+      return false;
+    }
+
+    const results = await Promise.allSettled(
+      listeners.map(async (l) => await Promise.resolve(l(...args))),
+    );
+
     const rejected = results.filter((r): r is PromiseRejectedResult => r.status === 'rejected');
     if (rejected.length > 0) {
       throw new AggregateError(
@@ -55,6 +61,7 @@ export class AsyncEventEmitter<
         `${rejected.length} listener(s) for '${event}' rejected`,
       );
     }
+
     return true;
   }
 }

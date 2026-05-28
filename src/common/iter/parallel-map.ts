@@ -14,7 +14,7 @@ export async function parallelMap<In, Out>(
   values: Iterable<In>,
   fn: (value: In, index: number) => PromiseLike<Out> | Out,
 ): Promise<Out[]> {
-  return Promise.all([...values].map((v, i) => fn(v, i)));
+  return await Promise.all([...values].map((v, i) => fn(v, i)));
 }
 
 /**
@@ -31,5 +31,6 @@ export async function mapSequential<In, Out>(
   for (const v of values) {
     out.push(await fn(v, i++));
   }
+
   return out;
 }

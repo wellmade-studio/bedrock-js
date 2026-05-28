@@ -16,8 +16,10 @@ export type MaybeArray<T> = T | T[];
 /** `null | undefined`. */
 export type Nullish = null | undefined;
 
-/** Exclude `null` and `undefined` from `T`. Native `NonNullable` alias, but
- *  the explicit name reads better at call sites. */
+/**
+ * Exclude `null` and `undefined` from `T`. Native `NonNullable` alias, but
+ *  the explicit name reads better at call sites.
+ */
 export type NonNullish<T> = Exclude<T, null | undefined>;
 
 /** A tuple guaranteed to contain at least one element. */
@@ -32,8 +34,10 @@ export type PartialByKey<T, K extends keyof T> = Omit<T, K> & Partial<Pick<T, K>
 /** Mark some keys of `T` as required (rest unchanged). */
 export type RequiredByKey<T, K extends keyof T> = Omit<T, K> & Required<Pick<T, K>>;
 
-/** Compile-time equality test. Resolves to `true` if `A` and `B` are
- *  mutually assignable. Use with `expectTypeOf` in tests. */
+/**
+ * Compile-time equality test. Resolves to `true` if `A` and `B` are
+ *  mutually assignable. Use with `expectTypeOf` in tests.
+ */
 export type Equals<A, B> =
   (<T>() => T extends A ? 1 : 2) extends <T>() => T extends B ? 1 : 2 ? true : false;
 

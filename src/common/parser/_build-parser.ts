@@ -1,4 +1,5 @@
-import { err, ok, type Result } from '../result/result.js';
+import type { Result } from '../result/result.js';
+import { err, ok } from '../result/result.js';
 import { ParseError } from './parse-error.js';
 
 /**
@@ -19,9 +20,9 @@ import { ParseError } from './parse-error.js';
 export interface Parser<Input extends readonly unknown[], Output> {
   (...input: Input): Output | null;
   /** Parse, returning a Result with the failure reason. */
-  result(...input: Input): Result<Output, ParseError>;
+  result: (...input: Input) => Result<Output, ParseError>;
   /** Parse, throwing `ParseError` on failure. */
-  orThrow(...input: Input): Output;
+  orThrow: (...input: Input) => Output;
 }
 
 /**
@@ -37,12 +38,16 @@ export function buildParser<Input extends readonly unknown[], Output>(
 
   fn.result = (...input: Input) => {
     const out = parse(...input);
+
     return out === null ? err(new ParseError(buildError(...input))) : ok(out);
   };
 
   fn.orThrow = (...input: Input) => {
     const out = parse(...input);
-    if (out === null) throw new ParseError(buildError(...input));
+    if (out === null) {
+      throw new ParseError(buildError(...input));
+    }
+
     return out;
   };
 

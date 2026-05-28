@@ -14,5 +14,6 @@ export function mapValues<K extends PropertyKey, In, Out>(
   for (const key of Object.keys(source) as K[]) {
     out[key] = fn(source[key], key);
   }
+
   return out;
 }

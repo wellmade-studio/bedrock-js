@@ -42,12 +42,17 @@ export class JsonStorage<T extends JsonValue = JsonValue> {
 
   get(): T {
     const raw = this.#storage.getItem(this.#key);
-    if (raw === null) return this.#default;
+    if (raw === null) {
+      return this.#default;
+    }
+
     const parsed = parseJson(raw);
     if (parsed === null) {
       console.warn(`JsonStorage(${this.#key}): corrupted value, falling back to default`);
+
       return this.#default;
     }
+
     if (this.#schema) {
       const validated = this.#schema.parse(parsed);
       if (!validated.ok) {
@@ -55,32 +60,45 @@ export class JsonStorage<T extends JsonValue = JsonValue> {
           `JsonStorage(${this.#key}): schema mismatch, falling back to default`,
           validated.error,
         );
+
         return this.#default;
       }
+
       return validated.value;
     }
+
     return parsed as T;
   }
 
   set(value: T): void {
     this.#storage.setItem(this.#key, stringifyJson(value));
-    for (const listener of this.#listeners) listener(value);
+    for (const listener of this.#listeners) {
+      listener(value);
+    }
   }
 
   remove(): void {
     this.#storage.removeItem(this.#key);
-    for (const listener of this.#listeners) listener(this.#default);
+    for (const listener of this.#listeners) {
+      listener(this.#default);
+    }
   }
 
   /** Subscribe to changes (same-tab and cross-tab). Returns an unsubscribe. */
   subscribe(listener: (value: T) => void): () => void {
     this.#listeners.add(listener);
+
     return () => this.#listeners.delete(listener);
   }
 
   readonly #onStorageEvent = (event: StorageEvent) => {
-    if (event.storageArea !== this.#storage || event.key !== this.#key) return;
+    if (event.storageArea !== this.#storage || event.key !== this.#key) {
+      return;
+    }
+
     const next = this.get();
-    for (const listener of this.#listeners) listener(next);
+    for (const listener of this.#listeners) {
+      listener(next);
+    }
   };
 }

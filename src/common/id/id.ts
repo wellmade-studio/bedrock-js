@@ -1,6 +1,7 @@
 import { customAlphabet, nanoid } from 'nanoid';
 
-import { brand, type BaseOf, type Brand } from '../brand/brand.js';
+import type { BaseOf, Brand } from '../brand/brand.js';
+import { brand } from '../brand/brand.js';
 
 /**
  * Branded-ID factory. Returns a function that generates URL-safe random
@@ -26,7 +27,8 @@ import { brand, type BaseOf, type Brand } from '../brand/brand.js';
 export function createIdFactory<B extends Brand<string, string>>(
   options: { prefix?: string; size?: number; alphabet?: string } = {},
 ): () => B {
-  const { prefix = '', size = 21, alphabet } = options;
+  const { alphabet, prefix = '', size = 21 } = options;
   const generate = alphabet === undefined ? () => nanoid(size) : customAlphabet(alphabet, size);
+
   return () => brand<B>(`${prefix}${generate()}` as BaseOf<B>);
 }

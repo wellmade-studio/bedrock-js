@@ -47,5 +47,6 @@ export function compareStringsLocalized(
   direction: SortDirection = ASCENDING,
 ): CompareFn<string> {
   const collator = new Intl.Collator(locales as string | string[] | undefined, options);
+
   return (a, b) => collator.compare(a, b) * direction;
 }

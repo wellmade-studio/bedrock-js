@@ -24,15 +24,24 @@ export function truncate(value: string, maxLength: number, options: TruncateOpti
   const position = options.position ?? 'end';
   invariant(maxLength >= ellipsis.length + 1, 'maxLength must leave room for the ellipsis');
 
-  if (value.length <= maxLength) return value;
+  if (value.length <= maxLength) {
+    return value;
+  }
+
   const room = maxLength - ellipsis.length;
 
-  if (position === 'end') return value.slice(0, room) + ellipsis;
-  if (position === 'start') return ellipsis + value.slice(-room);
+  if (position === 'end') {
+    return value.slice(0, room) + ellipsis;
+  }
+
+  if (position === 'start') {
+    return ellipsis + value.slice(-room);
+  }
 
   // middle
   const head = Math.ceil(room / 2);
   const tail = room - head;
+
   return value.slice(0, head) + ellipsis + (tail > 0 ? value.slice(-tail) : '');
 }
 

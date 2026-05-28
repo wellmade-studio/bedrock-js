@@ -16,22 +16,34 @@ export function getFormValues(form: HTMLFormElement): Record<string, FormValue> 
   const groups = new Map<string, FormValue[]>();
 
   for (const element of form.elements as unknown as HTMLElement[]) {
-    if (!isNamedFormElement(element)) continue;
+    if (!isNamedFormElement(element)) {
+      continue;
+    }
+
     const name = element.name;
-    if (!name) continue;
+    if (!name) {
+      continue;
+    }
+
     const value = readValue(element);
-    if (value === undefined) continue;
+    if (value === undefined) {
+      continue;
+    }
 
     if (groups.has(name)) {
       groups.get(name)!.push(value);
     } else if (name in out) {
-      groups.set(name, [out[name] as FormValue, value]);
+      groups.set(name, [out[name]!, value]);
       delete out[name];
     } else {
       out[name] = value;
     }
   }
-  for (const [name, values] of groups) out[name] = values;
+
+  for (const [name, values] of groups) {
+    out[name] = values;
+  }
+
   return out;
 }
 
@@ -53,37 +65,58 @@ function readValue(
   if (element instanceof HTMLInputElement) {
     switch (element.type) {
       case 'checkbox':
-        if (!element.checked) return undefined;
+        if (!element.checked) {
+          return undefined;
+        }
+
         return element.hasAttribute('value') ? element.value : true;
       case 'radio':
         return element.checked ? element.value : undefined;
       case 'number':
       case 'range': {
-        if (element.value === '') return undefined;
+        if (element.value === '') {
+          return undefined;
+        }
+
         const n = element.valueAsNumber;
+
         return Number.isFinite(n) ? n : undefined;
       }
+
       case 'file': {
         const files = element.files;
-        if (!files || files.length === 0) return undefined;
-        if (element.multiple) return Array.from(files) as unknown as FormValue[];
+        if (!files || files.length === 0) {
+          return undefined;
+        }
+
+        if (element.multiple) {
+          return [...files];
+        }
+
         return files[0]!;
       }
+
       default: {
         if (element.dataset.type === 'integer') {
           const n = Number.parseInt(element.value, 10);
+
           return Number.isFinite(n) ? n : undefined;
         }
+
         return element.value;
       }
     }
   }
+
   if (element instanceof HTMLSelectElement) {
     if (element.multiple) {
       const selected = [...element.selectedOptions].map((o) => o.value);
+
       return selected;
     }
+
     return element.value;
   }
+
   return element.value;
 }

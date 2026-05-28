@@ -16,10 +16,10 @@
  *   logger.error('payment failed', { orderId, error });
  */
 export interface Logger {
-  debug(message: string, attributes?: LogAttributes): void;
-  info(message: string, attributes?: LogAttributes): void;
-  warn(message: string, attributes?: LogAttributes): void;
-  error(message: string, attributes?: LogAttributes): void;
+  debug: (message: string, attributes?: LogAttributes) => void;
+  info: (message: string, attributes?: LogAttributes) => void;
+  warn: (message: string, attributes?: LogAttributes) => void;
+  error: (message: string, attributes?: LogAttributes) => void;
 }
 
 export type LogAttributes = Record<string, unknown>;

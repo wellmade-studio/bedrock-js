@@ -10,8 +10,4 @@
  */
 export class ParseError extends Error {
   override readonly name = 'ParseError';
-
-  constructor(message: string) {
-    super(message);
-  }
 }

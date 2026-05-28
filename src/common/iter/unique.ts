@@ -20,9 +20,13 @@ export function uniqueBy<T, K>(values: Iterable<T>, getKey: (value: T) => K): T[
   const out: T[] = [];
   for (const v of values) {
     const k = getKey(v);
-    if (seen.has(k)) continue;
+    if (seen.has(k)) {
+      continue;
+    }
+
     seen.add(k);
     out.push(v);
   }
+
   return out;
 }

@@ -19,9 +19,15 @@ import { buildParser } from '../parser/_build-parser.js';
  */
 export const parseIsoDate = buildParser(
   (input: unknown): Date | null => {
-    if (typeof input !== 'string') return null;
+    if (typeof input !== 'string') {
+      return null;
+    }
+
     const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(input);
-    if (match === null) return null;
+    if (match === null) {
+      return null;
+    }
+
     const year = Number(match[1]);
     const month = Number(match[2]);
     const day = Number(match[3]);
@@ -34,6 +40,7 @@ export const parseIsoDate = buildParser(
     ) {
       return null;
     }
+
     return date;
   },
   (input) => `expected ISO date 'YYYY-MM-DD', got ${formatValue(input)}`,

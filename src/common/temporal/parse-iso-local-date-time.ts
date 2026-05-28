@@ -16,9 +16,15 @@ import { buildParser } from '../parser/_build-parser.js';
  */
 export const parseIsoLocalDateTime = buildParser(
   (input: unknown): LocalDateTime | null => {
-    if (typeof input !== 'string') return null;
+    if (typeof input !== 'string') {
+      return null;
+    }
+
     const match = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.(\d{1,3}))?$/.exec(input);
-    if (match === null) return null;
+    if (match === null) {
+      return null;
+    }
+
     const year = Number(match[1]);
     const month = Number(match[2]);
     const day = Number(match[3]);
@@ -28,9 +34,11 @@ export const parseIsoLocalDateTime = buildParser(
     const fractional = match[7];
     const millisecond =
       fractional === undefined ? 0 : Number(fractional.padEnd(3, '0').slice(0, 3));
+
     if (month < 1 || month > 12 || day < 1 || day > 31 || hour > 23 || minute > 59 || second > 59) {
       return null;
     }
+
     return { year, month, day, hour, minute, second, millisecond };
   },
   (input) => `expected ISO local date-time 'YYYY-MM-DDTHH:mm:ss', got ${formatValue(input)}`,

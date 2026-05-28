@@ -10,20 +10,24 @@ export async function streamToBuffer(
 ): Promise<Buffer> {
   const chunks: Buffer[] = [];
   if (Symbol.asyncIterator in stream) {
-    for await (const chunk of stream as AsyncIterable<Buffer | Uint8Array | string>) {
+    for await (const chunk of stream) {
       chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk));
     }
   } else {
-    const reader = (stream as ReadableStream<Uint8Array>).getReader();
+    const reader = stream.getReader();
     try {
       for (;;) {
         const { done, value } = await reader.read();
-        if (done) break;
+        if (done) {
+          break;
+        }
+
         chunks.push(Buffer.from(value));
       }
     } finally {
       reader.releaseLock();
     }
   }
+
   return Buffer.concat(chunks);
 }

@@ -9,5 +9,5 @@
 export function escapeForRegExp(value: string): string {
   // The hyphen is escaped as \x2d so the result is safe inside a character
   // class without further treatment.
-  return value.replace(/[\\^$.*+?()[\]{}|/-]/g, (c) => (c === '-' ? '\\x2d' : `\\${c}`));
+  return value.replaceAll(/[\\^$.*+?()[\]{}|/-]/g, (c) => (c === '-' ? '\\x2d' : `\\${c}`));
 }

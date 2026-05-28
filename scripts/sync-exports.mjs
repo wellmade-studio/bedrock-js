@@ -14,10 +14,9 @@
  * Usage: node scripts/sync-exports.mjs <package-src-dir>
  */
 import { readdir, readFile, writeFile } from 'node:fs/promises';
-import { dirname, join, relative, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { join, relative, resolve } from 'node:path';
 
-const HERE = dirname(fileURLToPath(import.meta.url));
+const HERE = import.meta.dirname;
 const REPO_ROOT = resolve(HERE, '..');
 
 const args = process.argv.slice(2);
@@ -27,6 +26,7 @@ if (!target) {
   console.error('usage: sync-exports.mjs <package-src-dir> [--check]');
   process.exit(2);
 }
+
 const srcRoot = resolve(REPO_ROOT, target);
 
 const BANNER = `// AUTO-GENERATED. Run \`npm run sync\` in the package to regenerate.\n`;
@@ -47,6 +47,7 @@ async function listTsFiles(root) {
     if (entry.name.startsWith('.') || entry.name === '__tests__' || entry.name === 'node_modules') {
       continue;
     }
+
     const abs = join(root, entry.name);
     if (entry.isDirectory()) {
       out.push(...(await listTsFiles(abs)));
@@ -54,11 +55,13 @@ async function listTsFiles(root) {
       out.push(abs);
     }
   }
+
   return out;
 }
 
 function specifierFor(absFile, fromDir) {
   const rel = relative(fromDir, absFile).replaceAll('\\', '/').replace(/\.ts$/, '.js');
+
   return rel.startsWith('.') ? rel : `./${rel}`;
 }
 
@@ -67,10 +70,11 @@ function buildCommonIndex(commonFiles, root) {
     .map((file) => specifierFor(file, root))
     .filter((spec) => !spec.endsWith('.browser.js') && !spec.endsWith('.node.js'))
     .sort();
-  return BANNER + specs.map((s) => `export * from '${s}';`).join('\n') + '\n';
+
+  return `${BANNER + specs.map((s) => `export * from '${s}';`).join('\n')}\n`;
 }
 
-function buildPlatformIndex({ commonFiles, platformFiles, platform, root, commonRoot }) {
+function buildPlatformIndex({ commonFiles, commonRoot, platform, platformFiles, root }) {
   // Build a map of base name -> chosen file. Platform overrides win.
   const overrides = new Map();
   for (const file of platformFiles) {
@@ -79,6 +83,7 @@ function buildPlatformIndex({ commonFiles, platformFiles, platform, root, common
       overrides.set(specifierFor(base, commonRoot), specifierFor(file, root));
     }
   }
+
   const own = platformFiles
     .filter((f) => !f.endsWith(`.${platform}.ts`))
     .map((f) => specifierFor(f, root));
@@ -88,13 +93,17 @@ function buildPlatformIndex({ commonFiles, platformFiles, platform, root, common
     .filter((s) => !s.endsWith('.browser.js') && !s.endsWith('.node.js'))
     .map((s) => {
       const overrideKey = s;
-      if (overrides.has(overrideKey)) return overrides.get(overrideKey);
+      if (overrides.has(overrideKey)) {
+        return overrides.get(overrideKey);
+      }
+
       // Re-target the common file from this platform's index dir.
       return `../common/${s.replace(/^\.\//, '')}`;
     });
 
   const all = [...new Set([...commonSpecs, ...own])].sort();
-  return BANNER + all.map((s) => `export * from '${s}';`).join('\n') + '\n';
+
+  return `${BANNER + all.map((s) => `export * from '${s}';`).join('\n')}\n`;
 }
 
 async function writeIfChanged(path, content) {
@@ -104,9 +113,17 @@ async function writeIfChanged(path, content) {
   } catch {
     /* not present */
   }
-  if (prev === content) return { changed: false, path };
-  if (check) return { changed: true, path };
+
+  if (prev === content) {
+    return { changed: false, path };
+  }
+
+  if (check) {
+    return { changed: true, path };
+  }
+
   await writeFile(path, content);
+
   return { changed: true, path };
 }
 
@@ -120,6 +137,7 @@ const browserFiles = await readdir(browserRoot, { withFileTypes: true }).then((e
     .filter((e) => e.isFile() && e.name.endsWith('.ts') && !SKIP_FILE(e.name))
     .map((e) => join(browserRoot, e.name)),
 );
+
 const nodeFiles = await readdir(nodeRoot, { withFileTypes: true }).then((es) =>
   es
     .filter((e) => e.isFile() && e.name.endsWith('.ts') && !SKIP_FILE(e.name))
@@ -153,11 +171,15 @@ const indexes = await Promise.all([
 const outdated = indexes.filter((r) => r.changed);
 if (check && outdated.length > 0) {
   console.error(`stale index files (run \`npm run sync\`):`);
-  for (const r of outdated) console.error('  ', relative(REPO_ROOT, r.path));
+  for (const r of outdated) {
+    console.error('  ', relative(REPO_ROOT, r.path));
+  }
+
   process.exit(1);
 }
+
 if (!check) {
   for (const r of outdated) {
-    console.log(`wrote ${relative(REPO_ROOT, r.path)}`);
+    console.info(`wrote ${relative(REPO_ROOT, r.path)}`);
   }
 }

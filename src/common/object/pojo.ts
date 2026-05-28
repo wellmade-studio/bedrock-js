@@ -19,6 +19,9 @@ export function pojo<K extends PropertyKey = string, V = unknown>(
   initial?: Readonly<Record<K, V>>,
 ): Record<K, V> {
   const obj = Object.create(null) as Record<K, V>;
-  if (initial) Object.assign(obj, initial);
+  if (initial) {
+    Object.assign(obj, initial);
+  }
+
   return obj;
 }

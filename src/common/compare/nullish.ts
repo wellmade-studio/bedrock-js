@@ -11,8 +11,14 @@ import type { CompareFn } from './types.js';
  */
 export function nullishFirst<T>(inner: CompareFn<T>): CompareFn<T | null | undefined> {
   return (a, b) => {
-    if (a === null || a === undefined) return b === null || b === undefined ? 0 : -1;
-    if (b === null || b === undefined) return 1;
+    if (a === null || a === undefined) {
+      return b === null || b === undefined ? 0 : -1;
+    }
+
+    if (b === null || b === undefined) {
+      return 1;
+    }
+
     return inner(a, b);
   };
 }
@@ -20,8 +26,14 @@ export function nullishFirst<T>(inner: CompareFn<T>): CompareFn<T | null | undef
 /** Wrap a comparator so nullish values sort *last*. */
 export function nullishLast<T>(inner: CompareFn<T>): CompareFn<T | null | undefined> {
   return (a, b) => {
-    if (a === null || a === undefined) return b === null || b === undefined ? 0 : 1;
-    if (b === null || b === undefined) return -1;
+    if (a === null || a === undefined) {
+      return b === null || b === undefined ? 0 : 1;
+    }
+
+    if (b === null || b === undefined) {
+      return -1;
+    }
+
     return inner(a, b);
   };
 }

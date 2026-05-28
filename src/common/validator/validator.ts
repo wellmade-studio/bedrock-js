@@ -1,5 +1,5 @@
 import { BaseError } from '../error/base-error.js';
-import { type Result } from '../result/result.js';
+import type { Result } from '../result/result.js';
 
 /**
  * Minimal validator contract. Anything that can parse an `unknown` into a
@@ -17,7 +17,7 @@ import { type Result } from '../result/result.js';
  * APIs.
  */
 export interface Validator<T> {
-  parse(input: unknown): Result<T, ValidationError>;
+  parse: (input: unknown) => Result<T, ValidationError>;
 }
 
 /**
@@ -26,9 +26,9 @@ export interface Validator<T> {
  * `message` is the human-readable summary.
  */
 export class ValidationError extends BaseError {
-  readonly issues: ReadonlyArray<ValidationIssue>;
+  readonly issues: readonly ValidationIssue[];
 
-  constructor(message: string, issues: ReadonlyArray<ValidationIssue> = []) {
+  constructor(message: string, issues: readonly ValidationIssue[] = []) {
     super(message);
     this.issues = issues;
   }

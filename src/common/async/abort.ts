@@ -12,11 +12,18 @@ export function combineAbortSignals(
   ...signals: ReadonlyArray<AbortSignal | undefined>
 ): AbortSignal {
   const present = signals.filter((s): s is AbortSignal => s !== undefined);
-  if (present.length === 0) return new AbortController().signal;
-  if (present.length === 1) return present[0]!;
+  if (present.length === 0) {
+    return new AbortController().signal;
+  }
+
+  if (present.length === 1) {
+    return present[0]!;
+  }
 
   // Native combination (Node 20+, modern browsers).
-  if (typeof AbortSignal.any === 'function') return AbortSignal.any(present);
+  if (typeof AbortSignal.any === 'function') {
+    return AbortSignal.any(present);
+  }
 
   const controller = new AbortController();
   for (const s of present) {
@@ -24,8 +31,10 @@ export function combineAbortSignals(
       controller.abort(s.reason);
       break;
     }
+
     s.addEventListener('abort', () => controller.abort(s.reason), { once: true });
   }
+
   return controller.signal;
 }
 
@@ -34,17 +43,22 @@ export function combineAbortSignals(
  * signal aborts before the delay elapses, the returned promise rejects
  * with the signal's `reason`.
  */
-export function sleep(ms: number, signal?: AbortSignal): Promise<void> {
-  if (signal?.aborted) return Promise.reject(signal.reason);
-  return new Promise<void>((resolve, reject) => {
+export async function sleep(ms: number, signal?: AbortSignal): Promise<void> {
+  if (signal?.aborted) {
+    throw signal.reason;
+  }
+
+  return await new Promise<void>((resolve, reject) => {
     const timer = setTimeout(() => {
       signal?.removeEventListener('abort', onAbort);
       resolve();
     }, ms);
+
     const onAbort = () => {
       clearTimeout(timer);
       reject(signal!.reason);
     };
+
     signal?.addEventListener('abort', onAbort, { once: true });
   });
 }
@@ -62,24 +76,30 @@ export async function withTimeout<T>(
   ms: number,
   options: { signal?: AbortSignal; message?: string } = {},
 ): Promise<T> {
-  const { signal, message = `operation timed out after ${ms}ms` } = options;
-  return new Promise<T>((resolve, reject) => {
+  const { message = `operation timed out after ${ms}ms`, signal } = options;
+
+  return await new Promise<T>((resolve, reject) => {
     if (signal?.aborted) {
       reject(signal.reason);
+
       return;
     }
+
     const timer = setTimeout(() => {
       cleanup();
       reject(new TimeoutError(message));
     }, ms);
+
     const onAbort = () => {
       cleanup();
       reject(signal!.reason);
     };
+
     const cleanup = () => {
       clearTimeout(timer);
       signal?.removeEventListener('abort', onAbort);
     };
+
     signal?.addEventListener('abort', onAbort, { once: true });
     promise.then(
       (v) => {

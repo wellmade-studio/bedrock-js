@@ -23,12 +23,22 @@ import { buildParser } from './_build-parser.js';
  */
 export const parseNumber = buildParser(
   (input: unknown): number | null => {
-    if (typeof input === 'number') return Number.isFinite(input) ? input : null;
-    if (typeof input !== 'string') return null;
+    if (typeof input === 'number') {
+      return Number.isFinite(input) ? input : null;
+    }
+
+    if (typeof input !== 'string') {
+      return null;
+    }
+
     const trimmed = input.trim();
-    if (trimmed === '') return null;
+    if (trimmed === '') {
+      return null;
+    }
+
     // Number() parses 'Infinity', so guard explicitly via Number.isFinite below.
     const n = Number(trimmed);
+
     return Number.isFinite(n) ? n : null;
   },
   (input) => `expected a finite number, got ${formatValue(input)}`,

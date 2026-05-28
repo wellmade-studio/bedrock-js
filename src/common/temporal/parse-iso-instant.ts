@@ -23,12 +23,17 @@ import { buildParser } from '../parser/_build-parser.js';
  */
 export const parseIsoInstant = buildParser(
   (input: unknown): Date | null => {
-    if (typeof input !== 'string') return null;
+    if (typeof input !== 'string') {
+      return null;
+    }
+
     // Require explicit Z or offset; reject offsets like `+1` or `+0100` (basic form).
     if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$/.test(input)) {
       return null;
     }
+
     const date = new Date(input);
+
     return Number.isNaN(date.getTime()) ? null : date;
   },
   (input) => `expected ISO instant 'YYYY-MM-DDTHH:mm:ss±HH:mm' or '…Z', got ${formatValue(input)}`,

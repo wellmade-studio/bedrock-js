@@ -63,8 +63,14 @@ export function isErr<T, E>(result: Result<T, E>): result is Err<E> {
  * wrapping the non-Error error value.
  */
 export function unwrap<T, E>(result: Result<T, E>): T {
-  if (result.ok) return result.value;
-  if (result.error instanceof Error) throw result.error;
+  if (result.ok) {
+    return result.value;
+  }
+
+  if (result.error instanceof Error) {
+    throw result.error;
+  }
+
   throw new Error(`unwrap() on Err: ${String(result.error)}`);
 }
 
@@ -107,9 +113,13 @@ export function andThen<T, U, E>(
 export function all<T, E>(results: ReadonlyArray<Result<T, E>>): Result<T[], E> {
   const values: T[] = [];
   for (const r of results) {
-    if (!r.ok) return r;
+    if (!r.ok) {
+      return r;
+    }
+
     values.push(r.value);
   }
+
   return ok(values);
 }
 
@@ -122,7 +132,7 @@ export function all<T, E>(results: ReadonlyArray<Result<T, E>>): Result<T[], E> 
  *   const r = fromThrowing(() => JSON.parse(input));
  *   if (!r.ok) console.warn('bad json', r.error);
  */
-export function fromThrowing<T>(fn: () => T): Result<T, Error>;
+export function fromThrowing<T>(fn: () => T): Result<T>;
 export function fromThrowing<T, E>(fn: () => T, mapError: (thrown: unknown) => E): Result<T, E>;
 export function fromThrowing<T, E>(
   fn: () => T,
@@ -131,7 +141,10 @@ export function fromThrowing<T, E>(
   try {
     return ok(fn());
   } catch (thrown) {
-    if (mapError) return err(mapError(thrown));
+    if (mapError) {
+      return err(mapError(thrown));
+    }
+
     return err(thrown instanceof Error ? thrown : new Error(String(thrown)));
   }
 }
@@ -141,7 +154,7 @@ export function fromThrowing<T, E>(
  * become `Err`; the rejection is normalised to `Error` (or remapped by the
  * caller).
  */
-export async function fromPromise<T>(promise: PromiseLike<T>): Promise<Result<T, Error>>;
+export async function fromPromise<T>(promise: PromiseLike<T>): Promise<Result<T>>;
 export async function fromPromise<T, E>(
   promise: PromiseLike<T>,
   mapError: (thrown: unknown) => E,
@@ -153,7 +166,10 @@ export async function fromPromise<T, E>(
   try {
     return ok(await promise);
   } catch (thrown) {
-    if (mapError) return err(mapError(thrown));
+    if (mapError) {
+      return err(mapError(thrown));
+    }
+
     return err(thrown instanceof Error ? thrown : new Error(String(thrown)));
   }
 }
@@ -170,6 +186,7 @@ export async function fromPromise<T, E>(
  * The free functions remain individually exported for ergonomic
  * tree-shaking when only one is needed.
  */
+// eslint-disable-next-line @typescript-eslint/no-redeclare -- Result is intentionally both a type (line 26) and a value namespace (TS pattern documented in CLAUDE.md)
 export const Result = {
   ok,
   err,

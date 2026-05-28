@@ -22,7 +22,7 @@ export interface Duration {
 /** Milliseconds per unit, for converting Durations to a single scalar. */
 export const MS_PER_UNIT = frozenDictionary({
   milliseconds: 1,
-  seconds: 1_000,
+  seconds: 1000,
   minutes: 60_000,
   hours: 3_600_000,
   days: 86_400_000,
@@ -34,8 +34,11 @@ export function durationToMilliseconds(d: Duration): number {
   let ms = 0;
   for (const [unit, factor] of Object.entries(MS_PER_UNIT) as Array<[keyof Duration, number]>) {
     const v = d[unit];
-    if (v !== undefined) ms += v * factor;
+    if (v !== undefined) {
+      ms += v * factor;
+    }
   }
+
   return ms;
 }
 
@@ -60,6 +63,7 @@ export function millisecondsToDuration(ms: number): Required<Duration> {
   // Multiplying 0 by a negative sign produces -0; normalise to +0 so the
   // result round-trips through equality and JSON without surprises.
   const apply = (n: number): number => (n === 0 ? 0 : n * sign);
+
   return {
     weeks: apply(weeks),
     days: apply(days),

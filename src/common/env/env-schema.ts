@@ -1,8 +1,10 @@
 import { parseBoolean } from '../parser/parse-boolean.js';
 import { parseInteger } from '../parser/parse-integer.js';
 import { parseNumber } from '../parser/parse-number.js';
-import { err, ok, type Result } from '../result/result.js';
-import { ValidationError, type Validator } from '../validator/validator.js';
+import type { Result } from '../result/result.js';
+import { err, ok } from '../result/result.js';
+import type { Validator } from '../validator/validator.js';
+import { ValidationError } from '../validator/validator.js';
 
 /**
  * Build a typed, validated view of process environment variables (or any
@@ -31,14 +33,19 @@ export function envSchema<S extends EnvShape>(
   const issues: Array<{ path: [string]; message: string }> = [];
   const out: Record<string, unknown> = {};
 
-  for (const [name, spec] of Object.entries(shape) as Array<[string, EnvSpec]>) {
+  for (const [name, spec] of Object.entries(shape)) {
     const raw = source[name];
     if (raw === undefined || raw === '') {
-      if ('default' in spec && spec.default !== undefined) {
+      if (
+        'default' in spec &&
+        // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- spec is user input; types are declared, not verified
+        spec.default !== undefined
+      ) {
         out[name] = spec.default;
       } else if (spec.required) {
         issues.push({ path: [name], message: `${name} is required` });
       }
+
       // optional and absent: omit entirely
       continue;
     }
@@ -48,6 +55,7 @@ export function envSchema<S extends EnvShape>(
         out[name] = raw;
         break;
       }
+
       case 'number': {
         const n = parseNumber(raw);
         if (n === null) {
@@ -59,12 +67,20 @@ export function envSchema<S extends EnvShape>(
         } else {
           out[name] = n;
         }
+
         break;
       }
+
       case 'integer': {
         const options: { min?: number; max?: number } = {};
-        if (spec.min !== undefined) options.min = spec.min;
-        if (spec.max !== undefined) options.max = spec.max;
+        if (spec.min !== undefined) {
+          options.min = spec.min;
+        }
+
+        if (spec.max !== undefined) {
+          options.max = spec.max;
+        }
+
         const i = parseInteger(raw, options);
         if (i === null) {
           issues.push({
@@ -74,8 +90,10 @@ export function envSchema<S extends EnvShape>(
         } else {
           out[name] = i;
         }
+
         break;
       }
+
       case 'boolean': {
         const b = parseBoolean(raw);
         if (b === null) {
@@ -83,10 +101,12 @@ export function envSchema<S extends EnvShape>(
         } else {
           out[name] = b;
         }
+
         break;
       }
+
       case 'enum': {
-        if (!(spec.values as readonly string[]).includes(raw)) {
+        if (!spec.values.includes(raw)) {
           issues.push({
             path: [name],
             message: `${name}: expected one of ${spec.values.join(', ')}, got '${raw}'`,
@@ -94,6 +114,7 @@ export function envSchema<S extends EnvShape>(
         } else {
           out[name] = raw;
         }
+
         break;
       }
     }
@@ -104,6 +125,7 @@ export function envSchema<S extends EnvShape>(
       new ValidationError(`environment validation failed: ${issues.length} issue(s)`, issues),
     );
   }
+
   return ok(out as EnvOutput<S>);
 }
 
@@ -117,6 +139,7 @@ export function envValidator<S extends EnvShape>(shape: S): Validator<EnvOutput<
       if (input === null || typeof input !== 'object') {
         return err(new ValidationError('expected an environment-record object'));
       }
+
       return envSchema(shape, input as Record<string, string | undefined>);
     },
   };
@@ -139,7 +162,7 @@ type EnvValue<S extends EnvSpec> = S extends { kind: 'string' }
       ? number
       : S extends { kind: 'boolean' }
         ? boolean
-        : S extends { kind: 'enum'; values: readonly (infer V)[] }
+        : S extends { kind: 'enum'; values: ReadonlyArray<infer V> }
           ? V
           : never;
 

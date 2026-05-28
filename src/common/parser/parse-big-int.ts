@@ -18,11 +18,23 @@ import { buildParser } from './_build-parser.js';
  */
 export const parseBigInt = buildParser(
   (input: unknown): bigint | null => {
-    if (typeof input === 'bigint') return input;
-    if (typeof input === 'number') return Number.isSafeInteger(input) ? BigInt(input) : null;
-    if (typeof input !== 'string') return null;
+    if (typeof input === 'bigint') {
+      return input;
+    }
+
+    if (typeof input === 'number') {
+      return Number.isSafeInteger(input) ? BigInt(input) : null;
+    }
+
+    if (typeof input !== 'string') {
+      return null;
+    }
+
     const trimmed = input.trim();
-    if (!/^-?\d+$/.test(trimmed)) return null;
+    if (!/^-?\d+$/.test(trimmed)) {
+      return null;
+    }
+
     try {
       return BigInt(trimmed);
     } catch {

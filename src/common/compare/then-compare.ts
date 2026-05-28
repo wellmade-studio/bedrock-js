@@ -12,8 +12,11 @@ export function thenCompare<T>(...comparators: ReadonlyArray<CompareFn<T>>): Com
   return (a, b) => {
     for (const cmp of comparators) {
       const r = cmp(a, b);
-      if (r !== 0) return r;
+      if (r !== 0) {
+        return r;
+      }
     }
+
     return 0;
   };
 }
@@ -34,11 +37,22 @@ export function byProperty<T>(
 ): CompareFn<T> {
   const accessor = typeof keyOrFn === 'function' ? keyOrFn : (item: T) => item[keyOrFn] as unknown;
   const fallback: CompareFn<unknown> = (a, b) => {
-    if (a === b) return 0;
-    if (a === null || a === undefined) return 1;
-    if (b === null || b === undefined) return -1;
+    if (a === b) {
+      return 0;
+    }
+
+    if (a === null || a === undefined) {
+      return 1;
+    }
+
+    if (b === null || b === undefined) {
+      return -1;
+    }
+
     return a < b ? -1 : 1;
   };
+
   const cmp = compare ?? fallback;
+
   return (a, b) => cmp(accessor(a), accessor(b));
 }

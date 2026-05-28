@@ -1,7 +1,8 @@
 import { combineAbortSignals, TimeoutError } from '../async/abort.js';
-import { err, ok, type Result } from '../result/result.js';
+import type { Result } from '../result/result.js';
+import { err, ok } from '../result/result.js';
 import type { JsonValue } from '../types/types.js';
-import type { Validator, ValidationError } from '../validator/validator.js';
+import type { ValidationError, Validator } from '../validator/validator.js';
 import { HttpDecodeError, HttpError, NetworkError } from './errors.js';
 
 /**
@@ -34,7 +35,7 @@ export async function fetchJson<T = JsonValue>(
   input: RequestInfo | URL,
   options: FetchJsonOptions<T> = {},
 ): Promise<Result<T, FetchJsonError>> {
-  const { timeout = 10_000, signal, schema, fetch: fetchFn = globalThis.fetch, ...init } = options;
+  const { fetch: fetchFn = globalThis.fetch, schema, signal, timeout = 10_000, ...init } = options;
 
   const timeoutSignal = AbortSignal.timeout(timeout);
   const combinedSignal = combineAbortSignals(signal, timeoutSignal);
@@ -47,6 +48,7 @@ export async function fetchJson<T = JsonValue>(
     if (e instanceof Error && (e.name === 'TimeoutError' || timeoutSignal.aborted)) {
       return err(new TimeoutError(`fetch ${stringifyTarget(input)} timed out after ${timeout}ms`));
     }
+
     return err(new NetworkError(`fetch ${stringifyTarget(input)} failed`, { cause: e }));
   }
 
@@ -63,7 +65,10 @@ export async function fetchJson<T = JsonValue>(
     return err(new HttpDecodeError('response body was not valid JSON', { cause: e }));
   }
 
-  if (schema) return schema.parse(body);
+  if (schema) {
+    return schema.parse(body);
+  }
+
   return ok(body as T);
 }
 
@@ -86,8 +91,17 @@ export type FetchJsonError =
   | ValidationError;
 
 function stringifyTarget(input: RequestInfo | URL): string {
-  if (typeof input === 'string') return input;
-  if (input instanceof URL) return input.toString();
-  if (input instanceof Request) return input.url;
+  if (typeof input === 'string') {
+    return input;
+  }
+
+  if (input instanceof URL) {
+    return input.toString();
+  }
+
+  if (input instanceof Request) {
+    return input.url;
+  }
+
   return String(input);
 }

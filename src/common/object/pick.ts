@@ -10,11 +10,14 @@ import { pojo } from './pojo.js';
  */
 export function pick<T extends object, K extends keyof T>(
   source: T,
-  keys: ReadonlyArray<K>,
+  keys: readonly K[],
 ): Pick<T, K> {
   const out = pojo<K, T[K]>();
   for (const key of keys) {
-    if (key in source) out[key] = source[key];
+    if (key in source) {
+      out[key] = source[key];
+    }
   }
+
   return out as Pick<T, K>;
 }

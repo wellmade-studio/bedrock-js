@@ -33,25 +33,36 @@ export async function retry<T>(
   const {
     attempts = 3,
     initialDelay = 100,
-    maxDelay = 5_000,
     jitter = 0.5,
+    maxDelay = 5000,
     shouldRetry = () => true,
     signal,
   } = options;
 
   let lastError: unknown;
   for (let attempt = 1; attempt <= attempts; attempt++) {
-    if (signal?.aborted) throw signal.reason;
+    if (signal?.aborted) {
+      throw signal.reason;
+    }
+
     try {
       return await fn(attempt);
     } catch (e) {
       lastError = e;
-      if (attempt === attempts || !shouldRetry(e, attempt)) throw e;
+      if (attempt === attempts || !shouldRetry(e, attempt)) {
+        throw e;
+      }
+
       const base = Math.min(initialDelay * 2 ** (attempt - 1), maxDelay);
+      // Math.random() is the right tool here: retry jitter is the
+      // canonical case for nondeterminism (decorrelating client backoffs
+      // to avoid thundering herds). Seeding would defeat the purpose.
+      // eslint-disable-next-line no-restricted-syntax -- retry jitter must be unseeded
       const wait = base * (1 + (Math.random() * 2 - 1) * jitter);
       await sleep(Math.max(0, wait), signal);
     }
   }
+
   // Unreachable — the loop either returns or throws above.
   throw lastError;
 }

@@ -13,8 +13,10 @@ import { compareStrings } from '../compare/primitives.js';
  * (Date, Map, Set, bigint) without a `toJSON` method.
  */
 export function stringifyJson(value: unknown, options: StringifyJsonOptions = {}): string {
-  const { sortKeys = false, indent } = options;
-  if (!sortKeys) return JSON.stringify(value, null, indent);
+  const { indent, sortKeys = false } = options;
+  if (!sortKeys) {
+    return JSON.stringify(value, null, indent);
+  }
 
   const cmp = compareStrings();
   const replacer = (_key: string, val: unknown): unknown => {
@@ -23,8 +25,10 @@ export function stringifyJson(value: unknown, options: StringifyJsonOptions = {}
         Object.entries(val as Record<string, unknown>).sort(([a], [b]) => cmp(a, b)),
       );
     }
+
     return val;
   };
+
   return JSON.stringify(value, replacer, indent);
 }
 
