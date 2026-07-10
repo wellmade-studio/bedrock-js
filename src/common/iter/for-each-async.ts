@@ -9,7 +9,7 @@
  */
 export async function forEachAsync<T>(
   values: AsyncIterable<T> | Iterable<T>,
-  fn: (value: T, index: number) => PromiseLike<unknown> | unknown,
+  fn: (value: T, index: number) => unknown,
 ): Promise<void> {
   let i = 0;
   for await (const v of values) {

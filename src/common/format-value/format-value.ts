@@ -28,10 +28,12 @@ function render(value: unknown, seen: WeakSet<object>): string {
   }
 
   if (t === 'number' || t === 'boolean' || t === 'bigint') {
+    // oxlint-disable-next-line typescript/no-base-to-string -- narrowed to number|boolean|bigint via `t`; the rule can't see narrowing through the intermediate const
     return String(value);
   }
 
   if (t === 'symbol') {
+    // oxlint-disable-next-line typescript/no-base-to-string -- narrowed to symbol via `t`; symbol.toString() is the intended representation
     return value.toString();
   }
 
@@ -85,5 +87,6 @@ function render(value: unknown, seen: WeakSet<object>): string {
     return ctor && ctor !== 'Object' ? `${ctor} { ${body}${more} }` : `{ ${body}${more} }`;
   }
 
+  // oxlint-disable-next-line typescript/no-base-to-string -- best-effort fallback for exotic values after every known type is handled; lossy output is documented and intentional
   return String(value);
 }

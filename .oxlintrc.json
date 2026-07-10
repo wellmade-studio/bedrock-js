@@ -1,0 +1,32 @@
+{
+  "$schema": "https://raw.githubusercontent.com/oxc-project/oxc/main/npm/oxlint/configuration_schema.json",
+  "extends": ["./node_modules/@wellmade/oxlint-config/.oxlintrc.json"],
+  "ignorePatterns": ["build/**", "node_modules/**", "vitest.config.ts"],
+  "options": { "typeAware": true },
+  "overrides": [
+    {
+      "files": ["src/common/index.ts", "src/browser/index.ts", "src/node/index.ts"],
+      "rules": {
+        "typescript/consistent-type-exports": "off"
+      }
+    },
+    {
+      "files": ["**/*.test.ts", "**/*.spec.ts"],
+      "rules": {
+        "vitest/no-conditional-expect": "off",
+        "typescript/require-await": "off",
+        "no-promise-executor-return": "off"
+      }
+    }
+  ],
+  "settings": {
+    "jsdoc": {
+      "definedTags": ["safety"]
+    }
+  },
+  "rules": {
+    "no-undef": "off",
+    "jsdoc/check-tag-names": ["error", { "definedTags": ["safety"] }],
+    "typescript/no-unsafe-type-assertion": "off"
+  }
+}
