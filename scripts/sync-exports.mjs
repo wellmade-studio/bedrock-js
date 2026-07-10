@@ -101,7 +101,7 @@ function buildPlatformIndex({ commonFiles, commonRoot, platform, platformFiles, 
       return `../common/${s.replace(/^\.\//, '')}`;
     });
 
-  const all = [...new Set([...commonSpecs, ...own])].sort();
+  const all = [...new Set([...commonSpecs, ...own])].sort((a, b) => a.localeCompare(b));
 
   return `${BANNER + all.map((s) => `export * from '${s}';`).join('\n')}\n`;
 }

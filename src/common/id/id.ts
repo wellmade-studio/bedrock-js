@@ -24,6 +24,7 @@ import { brand } from '../brand/brand.js';
  * @safety Random but not cryptographically secret. For tokens, API keys,
  * and password resets, use a dedicated CSPRNG.
  */
+// oxlint-disable-next-line typescript/no-unnecessary-type-parameters -- `B` is the caller-supplied brand anchor (`createIdFactory<UserId>()`); it names the return type and cannot be inlined
 export function createIdFactory<B extends Brand<string, string>>(
   options: { prefix?: string; size?: number; alphabet?: string } = {},
 ): () => B {

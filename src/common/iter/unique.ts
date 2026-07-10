@@ -15,8 +15,8 @@ export function unique<T>(values: Iterable<T>): T[] {
  * @example
  *   uniqueBy(users, u => u.id);
  */
-export function uniqueBy<T, K>(values: Iterable<T>, getKey: (value: T) => K): T[] {
-  const seen = new Set<K>();
+export function uniqueBy<T>(values: Iterable<T>, getKey: (value: T) => unknown): T[] {
+  const seen = new Set<unknown>();
   const out: T[] = [];
   for (const v of values) {
     const k = getKey(v);

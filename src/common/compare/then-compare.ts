@@ -29,6 +29,7 @@ export function thenCompare<T>(...comparators: ReadonlyArray<CompareFn<T>>): Com
  *   list.sort(byProperty('age'));
  *   list.sort(byProperty(u => u.name.toLowerCase()));
  */
+// oxlint-disable-next-line typescript/no-unnecessary-type-parameters -- `K` constrains the key arg to `keyof T` at call sites; it's an inference/constraint anchor on this overload, not removable without loosening the public signature
 export function byProperty<T, K extends keyof T>(key: K): CompareFn<T>;
 export function byProperty<T, V>(getValue: (item: T) => V, compare?: CompareFn<V>): CompareFn<T>;
 export function byProperty<T>(

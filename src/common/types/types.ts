@@ -38,8 +38,13 @@ export type RequiredByKey<T, K extends keyof T> = Omit<T, K> & Required<Pick<T, 
  * Compile-time equality test. Resolves to `true` if `A` and `B` are
  *  mutually assignable. Use with `expectTypeOf` in tests.
  */
+// The inner `<T>`s are the load-bearing anchor of the conditional-type
+// equality trick; single-use is by construction. Block-disable because the
+// declaration wraps across lines (a line-scoped directive can't stay attached).
+/* oxlint-disable typescript/no-unnecessary-type-parameters */
 export type Equals<A, B> =
   (<T>() => T extends A ? 1 : 2) extends <T>() => T extends B ? 1 : 2 ? true : false;
+/* oxlint-enable typescript/no-unnecessary-type-parameters */
 
 /** Element type of an array or readonly array. */
 export type ArrayElement<A extends readonly unknown[]> =

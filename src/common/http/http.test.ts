@@ -5,10 +5,13 @@ import { HttpDecodeError, HttpError, NetworkError } from './errors.js';
 import { fetchJson } from './fetch-json.js';
 
 function jsonResponse(body: unknown, init: ResponseInit = {}): Response {
-  return new Response(JSON.stringify(body), {
-    ...init,
-    headers: { 'content-type': 'application/json', ...init.headers },
-  });
+  // Build headers via the Headers API so any HeadersInit shape (record,
+  // array of tuples, or Headers) merges correctly — object-spreading
+  // `init.headers` would mishandle the array/Headers cases.
+  const headers = new Headers(init.headers);
+  headers.set('content-type', 'application/json');
+
+  return new Response(JSON.stringify(body), { ...init, headers });
 }
 
 describe('fetchJson', () => {
