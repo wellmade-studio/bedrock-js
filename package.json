@@ -1,6 +1,6 @@
 {
   "name": "@wellmade/bedrock",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "The foundation toolbox for AI-assisted JavaScript and TypeScript projects. Primitives, parsers, comparators, error handling, async safety, fetch, env, logging.",
   "homepage": "https://github.com/wellmade-studio/bedrock-js#readme",
   "bugs": {
